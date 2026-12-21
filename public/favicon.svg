@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <style>
+    .frame { fill: #FDF2EE; stroke: #161618; }
+    .glyph { fill: #161618; }
+    .dot { fill: #B51F1F; }
+    @media (prefers-color-scheme: dark) {
+      .frame { fill: #171211; stroke: #F5EAE6; }
+      .glyph { fill: #F5EAE6; }
+      .dot { fill: #FF7373; }
+    }
+  </style>
+  <rect class="frame" x="1" y="1" width="38" height="38" rx="4" stroke-width="2" />
+  <text
+    class="glyph"
+    x="18"
+    y="27.5"
+    text-anchor="middle"
+    font-family="Georgia, serif"
+    font-weight="700"
+    font-size="22"
+  >M</text>
+  <circle class="dot" cx="30" cy="25.5" r="2.75" />
+</svg>

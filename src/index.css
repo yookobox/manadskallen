@@ -1,0 +1,356 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-carta-light: var(--bg-light);
+  --color-carta-classic: var(--bg-classic);
+  --color-carta-surface: var(--bg-surface);
+  --color-inchiostro: var(--ink);
+  --color-grafite: var(--ink-muted);
+  --color-rosso-corsa: var(--accent);
+  --color-rosso-btn: var(--accent-btn);
+  --color-rosso-dark: var(--accent-dark);
+  --color-seta: var(--rule);
+  --color-seta-strong: var(--rule-strong);
+  --color-pine: var(--ok);
+  --color-siena: var(--warn);
+  --color-on-ink-strong: var(--on-ink-strong);
+  --color-accent-on-ink: var(--accent-on-ink);
+}
+
+:root {
+  --bg-light: #FDF2EE;
+  --bg-classic: #F8D5CA;
+  --bg-surface: rgba(255, 255, 255, 0.68);
+  --ink: #161618;
+  --ink-muted: #494952;
+  --accent: #B51F1F;
+  --accent-btn: #C82323;
+  --accent-dark: #9E1A1A;
+  --rule: #E2C2B9;
+  --rule-strong: #BA9589;
+  --ok: #1E6B52;
+  --warn: #9E5614;
+  --on-ink: #FDF2EE;
+  --on-ink-strong: #FFFFFF;
+  --accent-on-ink: #FF8F8F;
+  --on-accent: #FFFFFF;
+  --series-out: #C82323;
+  --series-save: #1E6B52;
+  --series-rest: #4F525A;
+  --series-out-active: #FF7D7D;
+  --series-save-active: #68D4AE;
+  --series-rest-active: #D8CECA;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-light: #171211;
+  --bg-classic: #241C1A;
+  --bg-surface: rgba(44, 34, 31, 0.8);
+  --ink: #F5EAE6;
+  --ink-muted: #C7B4AE;
+  --accent: #FF7373;
+  --accent-btn: #D93838;
+  --accent-dark: #C22B2B;
+  --rule: #3E302C;
+  --rule-strong: #66514A;
+  --ok: #68D4AE;
+  --warn: #E8A35A;
+  --on-ink: #171211;
+  --on-ink-strong: #110D0C;
+  --accent-on-ink: #B51F1F;
+  --on-accent: #FFFFFF;
+  --series-out: #FF7373;
+  --series-save: #68D4AE;
+  --series-rest: #B8ABA6;
+  --series-out-active: #B51F1F;
+  --series-save-active: #1A614A;
+  --series-rest-active: #4A4D55;
+  color-scheme: dark;
+}
+
+/* Neutral iOS / macOS-inspired System style (light & dark) */
+html[data-style="system"] {
+  --bg-light: #F5F5F7;
+  --bg-classic: #EAEAEF;
+  --bg-surface: #FFFFFF;
+  --ink: #111113;
+  --ink-muted: #52525B;
+  --accent: #0A58CA;
+  --accent-btn: #0071E3;
+  --accent-dark: #005BB5;
+  --rule: #E0E0E6;
+  --rule-strong: #C5C5CE;
+  --ok: #157A44;
+  --warn: #A85800;
+  --on-ink: #FFFFFF;
+  --on-ink-strong: #FFFFFF;
+  --accent-on-ink: #7EB6FF;
+  --on-accent: #FFFFFF;
+  --series-out: #C92A2A;
+  --series-save: #157A44;
+  --series-rest: #52525B;
+  --series-out-active: #FF8787;
+  --series-save-active: #69DB7C;
+  --series-rest-active: #D4D4D8;
+  color-scheme: light;
+}
+
+html.dark[data-style="system"] {
+  --bg-light: #0C0C0E;
+  --bg-classic: #16161A;
+  --bg-surface: #1C1C21;
+  --ink: #F5F5F7;
+  --ink-muted: #A8A8B3;
+  --accent: #66ADFF;
+  --accent-btn: #0A66C2;
+  --accent-dark: #0854A0;
+  --rule: #2C2C34;
+  --rule-strong: #454552;
+  --ok: #4CD98A;
+  --warn: #FFB347;
+  --on-ink: #0C0C0E;
+  --on-ink-strong: #09090B;
+  --accent-on-ink: #0A58CA;
+  --on-accent: #FFFFFF;
+  --series-out: #FF6B6B;
+  --series-save: #4CD98A;
+  --series-rest: #A8A8B3;
+  --series-out-active: #B02525;
+  --series-save-active: #156E3E;
+  --series-rest-active: #3F3F46;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-light);
+    color: var(--ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-light);
+    background-image: radial-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--ink);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  button,
+  a,
+  select,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-editorial {
+  font-family: "Playfair Display", Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+html[data-style="system"] body {
+  background-image: none;
+}
+
+html[data-style="system"] .font-editorial {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.tabular {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.lining-amount {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.drawer-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.drawer-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.drawer-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.drawer-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--rule);
+  border-radius: 3px;
+}
+.drawer-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ink-muted);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Sharp dialog backdrop */
+dialog::backdrop {
+  background: rgba(22, 22, 24, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes slideUpToast {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toast-enter {
+  animation: slideUpToast 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes drawerInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+dialog[open] {
+  animation: drawerInRight 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (max-width: 639px) {
+  dialog[open] {
+    animation: sheetUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+/* Native details marker cleanup */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Theme-adaptive range slider for KapitalKollen */
+.kapital-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.kapital-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--rule-strong);
+}
+
+.kapital-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--rule-strong);
+}
+
+.kapital-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 9999px;
+  background: var(--slider-color, var(--accent));
+  border: 2px solid var(--bg-light);
+  box-shadow: 0 0 0 1px var(--ink);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kapital-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--slider-color, var(--accent));
+  border: 2px solid var(--bg-light);
+  box-shadow: 0 0 0 1px var(--ink);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.kapital-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.kapital-slider:active::-moz-range-thumb {
+  transform: scale(1.12);
+}
+
+.kapital-slider:focus-visible {
+  outline: none;
+}
+
+.kapital-slider:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.kapital-slider:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  dialog[open] {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

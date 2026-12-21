@@ -1,0 +1,6 @@
+{
+  "name": "Månadskoll",
+  "description": "Månadskoll är en svensk app för inkomst, utgifter, räkningar och sparande månad för månad i La Gazzetta editorial design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

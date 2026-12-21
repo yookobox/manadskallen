@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Månadskoll (Copy)</title>
+<meta name="claude:search" content="Månadskoll är en svensk app för inkomst, utgifter, räkningar och sparande månad för månad. Lägg till poster, skapa egna kategorier, bocka av betalda och se vad som blir över. Budgetapp, utgiftskoll, räkningskalender i minimalistisk stil.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f5f8;--card:#fff;--ink:#14213d;--mut:#5d687e;--line:#e1e5ec;--acc:#2f4bdb;--on:#fff;--bad:#c22f3d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1523;--card:#182033;--ink:#eef1f8;--mut:#9ba6bd;--line:#29334a;--acc:#8c9fff;--on:#0f1523;--bad:#ff8b93;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1523;--card:#182033;--ink:#eef1f8;--mut:#9ba6bd;--line:#29334a;--acc:#8c9fff;--on:#0f1523;--bad:#ff8b93;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Schibsted Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:36rem;margin:auto;padding:1rem 1rem 7rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:.5rem .75rem;border-radius:.6rem;min-height:2.75rem}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+h1{font-size:1.05rem;margin:0}
+h1::first-letter{text-transform:uppercase}
+.total{font-size:clamp(2.6rem,13vw,4rem);font-weight:700;letter-spacing:-.04em;margin:1.2rem 0 0;line-height:1}
+.mut{color:var(--mut);font-size:.9rem}
+.bar{display:flex;gap:2px;height:.75rem;border-radius:1rem;overflow:hidden;background:var(--line);margin:1.2rem 0 .75rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:3px}
+.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);font-size:.9rem}
+.chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.4rem}
+select,input[type=text],input[type=date]{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .75rem;min-height:2.75rem;width:100%;min-width:0}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:1rem}
+li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+.chk{width:3rem;flex:none;display:grid;place-items:center}
+.chk span{width:1.4rem;height:1.4rem;border-radius:50%;border:2px solid var(--mut);display:grid;place-items:center;font-size:.8rem}
+.chk[aria-pressed=true] span{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.item{flex:1;min-width:0;display:flex;justify-content:space-between;gap:.75rem;text-align:left;padding:.75rem .9rem .75rem .25rem}
+.item>span:first-child{min-width:0;overflow-wrap:anywhere}
+.item b{font-weight:500;white-space:nowrap}
+.item small{display:block;color:var(--mut)}
+.late small{color:var(--bad)}
+h2{font-size:.9rem;margin:1rem .25rem .4rem;display:flex;justify-content:space-between}
+.empty{padding:2.5rem 1rem;text-align:center;color:var(--mut)}
+.pri{background:var(--acc);color:var(--on);font-weight:700}
+#add{position:fixed;right:max(1rem,calc(50% - 17rem));bottom:calc(1rem + env(safe-area-inset-bottom,0px));padding:.9rem 1.4rem;border-radius:2rem}
+dialog{border:0;padding:1.25rem;background:var(--bg);color:var(--ink);width:min(100%,30rem);max-width:100%;border-radius:1.25rem}
+@media (max-width:600px){dialog{margin:auto 0 0;border-radius:1.25rem 1.25rem 0 0;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom,0px))}}
+dialog::backdrop{background:#0008}
+label{display:block;margin-top:.8rem;font-size:.9rem;color:var(--mut)}
+label>input,label>select{display:block;margin-top:.25rem;color:var(--ink);font-size:1rem}
+#amount{font-size:2rem!important;font-weight:700}
+.tick{display:flex;gap:.6rem;align-items:center;color:var(--ink)}
+.tick input{width:1.2rem;height:1.2rem;margin:0;display:inline}
+#toast{position:fixed;left:1rem;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);border-radius:.75rem;padding:.25rem .5rem .25rem 1rem;max-width:calc(100% - 2rem)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:1rem 0 0}
+#tabs button{background:var(--card);text-align:left;font-size:.8rem;min-width:0;border:2px solid transparent}
+#tabs b{display:block;font-size:.95rem;overflow-wrap:anywhere}
+#tabs button[aria-pressed=true]{border-color:var(--acc)}
+textarea{display:block;width:100%;margin-top:.25rem;padding:.6rem .75rem;font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.6rem;resize:vertical}
+#per{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.8rem}
+#per span{background:var(--card);border-radius:.6rem;padding:.5rem;font-size:.8rem;color:var(--mut);min-width:0}
+#per b{display:block;color:var(--ink);font-size:.95rem;overflow-wrap:anywhere}
+dialog{max-height:92dvh}
+#stats{background:var(--card);border-radius:1rem;padding:0 1rem;margin-top:1rem}
+#stats summary{padding:.8rem 0;font-weight:700;cursor:pointer}
+.split{display:flex;gap:1rem;align-items:center}
+.donut{position:relative;width:8rem;height:8rem;flex:none}
+.donut svg{width:100%;height:100%;display:block}
+.donut circle{fill:none;stroke-width:14;cursor:pointer;transition:opacity .2s,stroke-width .2s}
+.donut circle.bg{stroke:var(--line);cursor:default}
+.donut circle:focus-visible{outline:none;stroke-width:18}
+.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:.72rem;color:var(--mut);pointer-events:none}
+.donut .mid b{font-size:1.1rem;color:var(--ink);overflow-wrap:anywhere}
+.keys{flex:1;min-width:0}
+.keys button{display:flex;align-items:center;width:100%;text-align:left;padding:.35rem .5rem;min-height:2.5rem;font-size:.85rem}
+.keys button[aria-pressed=true],.cat[aria-pressed=true]{background:var(--bg)}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:.3rem;text-align:center;font-size:.75rem}
+.cols button{display:block;width:100%;min-height:0;padding:.3rem 0;border-radius:.5rem;font-size:.75rem;color:var(--mut)}
+.cols button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 1px var(--acc)}
+.cols button>div{height:6rem;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.cols i{width:28%;border-radius:3px 3px 0 0;min-height:2px;transition:height .25s}
+.detail{background:var(--bg);border-radius:.8rem;padding:.6rem .8rem;margin:.6rem 0}
+.detail .row{padding:.15rem 0}
+.lg{display:flex;flex-wrap:wrap;gap:.2rem}
+.lg button{font-size:.8rem;min-height:2.5rem;padding:.3rem .5rem;color:var(--mut)}
+.lg button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.cat{display:block;width:100%;min-height:2.5rem;padding:.3rem .4rem;text-align:left}
+.cat .meter{display:block}
+.meter{height:.5rem;border-radius:1rem;margin:.2rem 0 .6rem}
+#gauge{margin-top:1rem}
+#gauge .row{align-items:baseline}
+#pct{font-size:.95rem}
+#meter{height:.6rem;border-radius:1rem;background:var(--line);overflow:hidden;margin:.5rem 0 .3rem}
+#fill{height:100%;width:0;border-radius:1rem;transition:width .4s ease,background .3s}
+.scale{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:.7rem}
+.scale span:nth-child(2){text-align:center}
+.scale span:nth-child(3){text-align:right}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="row"><button id="prev" aria-label="Föregående månad">‹</button><h1 id="month"></h1><button id="next" aria-label="Nästa månad">›</button></div>
+ <p class="total" id="total">0 kr</p>
+ <div class="mut" id="status">Hämtar dina poster …</div>
+ <div id="gauge">
+  <div class="row"><b id="pct"></b><span class="mut" id="pctsub"></span></div>
+  <div role="meter" id="meter" aria-label="Andel av inkomsten som är över" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+  <div class="scale mut"><span>0</span><span>50</span><span>100 %</span></div>
+ </div>
+ <div id="tabs"></div>
+ <div class="mut" id="saved" style="margin-top:.5rem"></div>
+ <details id="stats" open><summary>Översikt</summary><div id="charts"></div></details>
+ <div class="bar" id="bar" aria-hidden="true"></div>
+ <div class="chips" id="chips"></div>
+ <div class="row" style="margin:.75rem 0">
+  <select id="show" aria-label="Visa"><option value="all">Alla poster</option><option value="open">Ej avbockade</option><option value="paid">Avbockade</option></select>
+  <select id="sort" aria-label="Sortering"><option value="date">Efter datum</option><option value="amount">Störst först</option><option value="cat">Per kategori</option></select>
+ </div>
+ <div id="list"></div>
+ <p class="mut" id="where"></p>
+ <label>Färgtema<select id="theme" style="background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.6rem;width:100%"><option value="">Automatiskt</option><option value="light">Ljust</option><option value="dark">Mörkt</option></select></label>
+</main>
+<button id="add" class="pri" disabled>+ Ny utgift</button>
+<div id="toast" role="status" hidden><span id="msg"></span> <button id="undo">Ångra</button></div>
+<dialog id="dlg" aria-labelledby="dt">
+ <div class="row"><h1 id="dt"></h1><button id="close">Stäng</button></div>
+ <label>Belopp (kr)<input type="text" id="amount" inputmode="decimal" placeholder="0"></label>
+ <label>Vad gäller det?<input type="text" id="name" placeholder="Till exempel hyra" maxlength="60"></label>
+ <div id="catbox"><label>Kategori<select id="cat"></select></label>
+ <label id="newbox">Namn på ny kategori<input type="text" id="newcat" maxlength="24"></label>
+ <button id="delcat" style="color:var(--bad)"></button></div>
+ <label>Datum eller förfallodag<input type="date" id="date"></label>
+ <label>Hur ofta?<select id="every"><option value="0">En gång</option><option value="1">Varje månad</option><option value="3">Varje kvartal</option><option value="12">Varje år</option></select></label>
+ <div id="per" aria-live="polite"></div>
+ <div id="methodbox"><label>Betalningsmottagare<input type="text" id="payee" list="payees" maxlength="60" placeholder="Till exempel hyresvärden"></label><datalist id="payees"></datalist><label>Betalsätt<select id="method"><option value="">Inget valt</option><option value="auto">Autogiro</option><option value="efaktura">E-faktura</option><option value="klarna">Betaltjänst</option></select></label></div>
+ <p class="mut" id="autohint">Markeras som betald automatiskt på förfallodagen. Misslyckas dragningen kan du bocka ur den i listan.</p>
+ <label class="tick"><input type="checkbox" id="paid"><span id="paidtext"></span></label>
+ <label>Anteckning<textarea id="note" rows="3" maxlength="500" placeholder="Till exempel uppsägningstid eller avtalsnummer"></textarea></label>
+ <p id="err" style="color:var(--bad)" role="alert"></p>
+ <div class="row"><button id="del" style="color:var(--bad)">Ta bort</button><button id="save" class="pri" style="margin-left:auto">Spara</button></div>
+</dialog>
+<script>
+const BASE={Boende:'#4c63d9',Mat:'#1f9d76',Transport:'#d98a1c',Abonnemang:'#9457c9',Nöje:'#d6497c',Hälsa:'#2a9bc0',Övrigt:'#7d879b'};
+const $=id=>document.getElementById(id);
+const T={out:['Utgifter','utgift','Betald'],in:['Inkomst','inkomst','Mottagen'],save:['Sparande','sparande','Överförd']};
+const EXTRA=['#c2553d','#5f8f2e','#b0448f','#2f7f8f','#8a6d3b'];
+let C={...BASE}, tab='out', type='out', armed=false;
+const custom=()=>(items._cats&&Array.isArray(items._cats.list)?items._cats.list:[]).filter(n=>typeof n==='string');
+const sync=()=>C=Object.fromEntries([...Object.entries(BASE),...custom().map((n,k)=>[n,EXTRA[k%EXTRA.length]])]);
+const totalSaved=()=>sum(Object.values(items).filter(i=>i.type==='save').flatMap(i=>Object.keys(i.paid||{}).filter(m=>i.paid[m]).filter(m=>{const s=i.date.slice(0,7);return m<=month&&(i.rec?m>=s&&(!i.end||m<=i.end):m===s)}).map(()=>({amount:+i.amount||0}))));
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(), today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+let month=today.slice(0,7), items={}, filter=null, editing=null, store=null, undo=null, timer;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const kr=n=>n.toLocaleString('sv-SE',{maximumFractionDigits:2})+' kr';
+const shift=(m,d)=>{const [y,n]=m.split('-').map(Number),x=new Date(y,n-1+d,1);return x.getFullYear()+'-'+pad(x.getMonth()+1)};
+const dueDate=(i,m)=>{const [y,n]=m.split('-').map(Number);return m+'-'+pad(Math.min(+i.date.slice(8),new Date(y,n,0).getDate()))};
+const inMonth=()=>Object.entries(items).filter(([,i])=>{if(!i.date) return false;const s=i.date.slice(0,7);const gap=(month.slice(0,4)-s.slice(0,4))*12+(month.slice(5)-s.slice(5));return i.rec?s<=month&&(!i.end||month<=i.end)&&gap%(+i.every||1)===0:s===month})
+ .map(([id,i])=>({...i,id,type:Object.hasOwn(T,i.type)?i.type:'out',amount:+i.amount||0,cat:Object.hasOwn(C,i.cat)?i.cat:'Övrigt',due:dueDate(i,month),done:i.paid&&month in i.paid?!!i.paid[month]:i.method==='auto'&&dueDate(i,month)<=today}));
+const sum=a=>Math.round(a.reduce((s,i)=>s+i.amount,0)*100)/100;
+
+function render(){
+ sync();
+ drawStats();
+ const every=inMonth(), of=t=>every.filter(i=>i.type===t);
+ const all=of(tab), out=of('out'), open=out.filter(i=>!i.done);
+ const left=Math.round((sum(of('in'))-sum(out)-sum(of('save')))*100)/100;
+ $('month').textContent=new Date(month+'-15').toLocaleDateString('sv-SE',{month:'long',year:'numeric'});
+ const income=sum(of('in')), share=income?Math.max(0,Math.min(100,Math.round(left/income*100))):0;
+ $('fill').style.width=share+'%';
+ $('fill').style.background=share<10?'var(--bad)':share<25?'#d98a1c':'#1f9d76';
+ $('meter').setAttribute('aria-valuenow',share);
+ $('pct').textContent=income?(left<0?'Underskott':share+' % över'):'Lägg in en inkomst';
+ $('pct').style.color=left<0?'var(--bad)':'';
+ $('pctsub').textContent=income?`${kr(Math.max(0,left))} av ${kr(income)}`:'';
+ $('total').textContent=kr(left);
+ $('total').style.color=left<0?'var(--bad)':'';
+ if(store) $('status').textContent=(left<0?'Underskott denna månad. ':'Över efter utgifter och sparande. ')+(open.length?`${kr(sum(open))} i räkningar ej betalt.`:'');
+ $('tabs').innerHTML=Object.keys(T).map(t=>`<button data-tab="${t}" aria-pressed="${t===tab}">${T[t][0]}<b>${kr(sum(of(t)))}</b></button>`).join('');
+ $('saved').textContent=tab==='save'?`Totalt överfört till och med denna månad: ${kr(totalSaved())}`:'';
+ $('add').textContent='+ Ny'+(tab==='save'?'tt ':' ')+T[tab][1];
+ $('bar').hidden=$('chips').hidden=tab!=='out';
+ $('sort').options[2].disabled=tab!=='out';
+ if(tab!=='out'){filter=null;if($('sort').value==='cat') $('sort').value='date'}
+ const cats=tab!=='out'?[]:Object.keys(C).map(c=>[c,sum(all.filter(i=>i.cat===c))]).filter(x=>x[1]>0);
+ if(filter&&!cats.some(x=>x[0]===filter)) filter=null;
+ $('bar').innerHTML=cats.map(([c,v])=>`<i style="flex:${v};background:${C[c]};opacity:${!filter||filter===c?1:.2}"></i>`).join('');
+ $('chips').innerHTML=(cats.length?`<button data-cat="" aria-pressed="${!filter}">Alla</button>`:'')+cats.map(([c,v])=>`<button data-cat="${esc(c)}" aria-pressed="${filter===c}"><span class="dot" style="background:${C[c]}"></span>${esc(c)} ${kr(v)}</button>`).join('');
+ const s=$('sort').value, show=$('show').value;
+ const rows=all.filter(i=>(!filter||i.cat===filter)&&(show==='all'||(show==='paid')===i.done))
+  .sort((a,b)=>s==='amount'?b.amount-a.amount:a.due.localeCompare(b.due));
+ const li=i=>{const late=i.type==='out'&&!i.done&&i.due<today;return `<li class="${late?'late':''}"><button class="chk" data-pay="${esc(i.id)}" aria-pressed="${i.done}" aria-label="${T[i.type][2]}: ${esc(i.name)}"><span>${i.done?'✓':''}</span></button><button class="item" data-edit="${esc(i.id)}"><span>${esc(i.name)}<small>${i.payee?'Till '+esc(i.payee):''}</small><small>${i.type==='out'?`<span class="dot" style="background:${C[i.cat]}"></span>${esc(i.cat)}, `:''}${late?'förföll ':''}${+i.due.slice(8)}/${+i.due.slice(5,7)}${i.rec?', varje '+({3:'kvartal',12:'år'}[i.every]||'månad'):''}${{auto:', autogiro',efaktura:', e-faktura',klarna:', betaltjänst'}[i.method]||''}${i.note?', har anteckning':''}</small></span><b>${kr(i.amount)}</b></button></li>`};
+ const ul=a=>'<ul>'+a.map(li).join('')+'</ul>';
+ $('list').innerHTML=!rows.length?(store?`<p class="empty">${all.length?'Inga poster matchar filtret.':`Inget inlagt här än. Tryck på ”${$('add').textContent.slice(2)}”.`}</p>`:''):
+  s!=='cat'?ul(rows):Object.keys(C).map(c=>{const g=rows.filter(i=>i.cat===c);return g.length?`<h2><span>${esc(c)}</span><span>${kr(sum(g))}</span></h2>`+ul(g):''}).join('');
+}
+
+let seg=null,hm=null,hid=new Set();
+function drawStats(){
+ const ae=document.activeElement, fk=ae&&$('charts').contains(ae)?[...ae.attributes].find(x=>x.name.startsWith('data-')):null;
+ const total=(a,t)=>sum(a.filter(i=>i.type===t));
+ const a=inMonth(), inc=total(a,'in'), out=total(a,'out'), sav=total(a,'save'), rest=Math.max(0,Math.round((inc-out-sav)*100)/100);
+ const pct=v=>inc?Math.round(v/inc*100)+' %':'–';
+ const base=Math.max(inc,out+sav)||1, R=40, L=2*Math.PI*R;
+ const segs=[['out','Utgifter',out,'var(--acc)'],['sav','Sparande',sav,'#1f9d76'],['rest','Över',rest,'var(--mut)']];
+ const sg=segs.find(s=>s[0]===seg&&s[2]>0), sk=sg?seg:null;
+ let off=0;
+ const arcs=segs.map(([k,t,v,c])=>{const d=v/base*L,o=-off;off+=d;return d>0?`<circle data-seg="${k}" tabindex="0" role="button" aria-pressed="${sk===k}" aria-label="${t} ${kr(v)}, ${pct(v)}" cx="50" cy="50" r="${R}" transform="rotate(-90 50 50)" stroke-dasharray="${d} ${L-d}" stroke-dashoffset="${o}" style="stroke:${c};opacity:${!sk||sk===k?1:.25}"/>`:''}).join('');
+ const mid=sg?`${sg[1]}<b>${kr(sg[2])}</b>${pct(sg[2])}`:`<b>${pct(sav)}</b>sparkvot`;
+ const dot=c=>`<span class="dot" style="background:${c}"></span>`;
+ const keys=segs.map(([k,t,v,c])=>`<button data-seg="${k}" aria-pressed="${sk===k}">${dot(c)}${t} ${pct(v)}<span style="margin-left:auto;padding-left:.5rem">${kr(v)}</span></button>`).join('');
+ const hist=[-5,-4,-3,-2,-1,0].map(d=>{const k=month,m=shift(k,d);month=m;const r=inMonth();month=k;return {m,v:[total(r,'in'),total(r,'out'),total(r,'save')]}});
+ const mn=m=>new Date(m+'-15').toLocaleDateString('sv-SE',{month:'long',year:'numeric'});
+ const nm=['Inkomst','Utgifter','Sparande'], col=['var(--mut)','var(--acc)','#1f9d76'];
+ const sm=hist.some(h=>h.m===hm)?hm:month, sh=hist.find(h=>h.m===sm);
+ const max=Math.max(1,...hist.flatMap(h=>h.v.filter((_,n)=>!hid.has(n))));
+ const left=Math.round((sh.v[0]-sh.v[1]-sh.v[2])*100)/100;
+ const detail=`<div class="detail"><div class="row"><b>${mn(sm)}</b>${sm!==month?`<button class="pri" data-go="${sm}">Öppna månaden</button>`:''}</div>${nm.map((t,n)=>`<div class="row"><span>${dot(col[n])}${t}</span><b>${kr(sh.v[n])}</b></div>`).join('')}<div class="row"><span>Över</span><b style="color:${left<0?'var(--bad)':'inherit'}">${kr(left)}</b></div></div>`;
+ const bars=hist.map(h=>`<button data-m="${h.m}" aria-pressed="${h.m===sm}" aria-label="${mn(h.m)}: ${h.v.map((v,n)=>nm[n]+' '+kr(v)).join(', ')}"><div>${h.v.map((v,n)=>`<i title="${nm[n]} ${kr(v)}" style="height:${hid.has(n)?0:v/max*100}%;background:${col[n]}"></i>`).join('')}</div>${new Date(h.m+'-15').toLocaleDateString('sv-SE',{month:'short'})}</button>`).join('');
+ const lg=nm.map((t,n)=>`<button data-hide="${n}" aria-pressed="${!hid.has(n)}">${dot(col[n])}${t}</button>`).join('');
+ const cats=Object.keys(C).map(c=>[c,sum(a.filter(i=>i.type==='out'&&i.cat===c))]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+ $('charts').innerHTML=`<div class="split"><div class="donut"><svg viewBox="0 0 100 100" role="group" aria-label="Fördelning av månadens inkomst"><circle class="bg" cx="50" cy="50" r="${R}"/>${arcs}</svg><div class="mid" aria-hidden="true">${mid}</div></div><div class="keys">${keys}</div></div>
+ <p class="mut">${inc?'Andel av månadens inkomst. Tryck på en del för att markera den.':'Lägg in en inkomst för att se sparkvoten.'}</p>
+ <h2>Senaste sex månaderna</h2><div class="cols">${bars}</div>${detail}<div class="lg">${lg}</div>
+ ${cats.length?'<h2>Största kategorierna</h2>':''}${cats.slice(0,5).map(([c,v])=>`<button class="cat" data-c="${esc(c)}" aria-pressed="${filter===c}"><span class="row mut"><span>${dot(C[c])}${esc(c)}</span><span>${kr(v)} (${Math.round(v/out*100)} %)</span></span><span class="meter" style="width:${v/cats[0][1]*100}%;background:${C[c]}"></span></button>`).join('')}${cats.length?'<p class="mut">Tryck på en kategori för att filtrera listan.</p>':''}`;
+ if(fk){try{const el=$('charts').querySelector(`${ae.tagName.toLowerCase()}[${fk.name}="${fk.value}"]`);if(el)el.focus()}catch(e){}}
+}
+
+async function write(id,val){
+ const old=items[id];
+ if(val) items[id]=val; else delete items[id];
+ render();
+ try{await store(id,val)}catch(e){if(old) items[id]=old; else delete items[id];render();toast('Kunde inte spara. Försök igen.')}
+}
+function toast(t,fn){clearTimeout(timer);$('msg').textContent=t;undo=fn;$('undo').hidden=!fn;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,6000)}
+
+function openForm(id){
+ editing=id; const i=id?items[id]:null;
+ const split=i&&i.rec&&i.date.slice(0,7)<month;
+ type=i?(i.type||'out'):tab;
+ $('dt').textContent=i?'Ändra '+T[type][1]:$('add').textContent.slice(2);
+ $('catbox').hidden=type!=='out';
+ $('paidtext').textContent=T[type][2]+' den här månaden';
+ $('name').placeholder={out:'Till exempel hyra',in:'Till exempel lön',save:'Till exempel buffert'}[type];
+ $('cat').innerHTML=Object.keys(C).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')+'<option value="_new">+ Ny kategori …</option>';
+ $('newcat').value='';
+ $('amount').value=i?String(i.amount).replace('.',','):'';
+ $('name').value=i?i.name:'';
+ $('cat').value=i&&Object.hasOwn(C,i.cat)?i.cat:(filter||'Övrigt');
+ catChange();
+ $('date').min=split?month+'-01':'';
+ $('date').value=i?(split?dueDate(i,month):i.date):(month===today.slice(0,7)?today:month+'-01');
+ $('every').value=i&&i.rec?String(+i.every||1):'0';
+ $('note').value=i&&i.note||'';
+ $('methodbox').hidden=type!=='out';
+ $('method').value=i&&i.method||'';
+ $('payee').value=i&&i.payee||'';
+ $('payees').innerHTML=[...new Set(Object.values(items).map(x=>x.payee).filter(Boolean))].map(p=>`<option value="${esc(p)}"></option>`).join('');
+ $('paid').checked=i?(i.paid&&month in i.paid?!!i.paid[month]:i.method==='auto'&&dueDate(i,month)<=today):true;
+ showAuto();
+ $('del').hidden=!i; $('err').textContent='';
+ showPer();
+ $('dlg').showModal(); if(!i) $('amount').focus();
+}
+function save(){
+ const amount=Math.round(parseFloat($('amount').value.replace(/\s/g,'').replace(',','.'))*100)/100;
+ const name=$('name').value.trim(), date=$('date').value;
+ if(!(amount>0)) return $('err').textContent='Skriv ett belopp över 0.';
+ if(!name) return $('err').textContent='Skriv vad utgiften gäller.';
+ if(!date||($('date').min&&date<$('date').min)) return $('err').textContent='Välj ett datum från och med visad månad.';
+ const old=editing?items[editing]:null, every=+$('every').value, rec=every>0;
+ const split=old&&old.rec&&old.date.slice(0,7)<month;
+ const target=old?month:date.slice(0,7);
+ const paid={...(old&&old.paid)};
+ if(split) Object.keys(paid).forEach(m=>{if(m<month) delete paid[m]});
+ const method=type==='out'?$('method').value:'', auto=method==='auto';
+ if(auto){if(!(old&&old.method==='auto')) delete paid[target]}
+ else if($('paid').checked) paid[target]=true; else delete paid[target];
+ if(old&&!old.rec&&date.slice(0,7)!==month){delete paid[month];if(!auto&&$('paid').checked) paid[date.slice(0,7)]=true}
+ let cat=$('cat').value;
+ if(type==='out'&&cat==='_new'){
+  const n=$('newcat').value.trim();
+  if(!n||n.startsWith('_')) return $('err').textContent='Skriv ett namn på kategorin.';
+  cat=Object.keys(C).find(c=>c.toLowerCase()===n.toLowerCase())||n;
+  if(!Object.hasOwn(C,cat)) write('_cats',{list:[...custom(),cat]});
+ }
+ const val={payee:type==='out'?$('payee').value.trim():'',method,type,name,amount,date,rec,every,note:$('note').value.trim(),paid,cat,end:rec&&old&&old.end||null};
+ const id=!editing||split?Date.now().toString(36)+Math.random().toString(36).slice(2,6):editing;
+ if(split) write(editing,{...old,end:shift(month,-1)});
+ write(id,val); month=date.slice(0,7); render(); $('dlg').close();
+}
+function remove(){
+ const id=editing, old=items[id];
+ const keep=old.rec&&old.date.slice(0,7)<month;
+ write(id,keep?{...old,end:shift(month,-1)}:null);
+ $('dlg').close();
+ toast(keep?'Borttagen från och med denna månad':'Posten togs bort',()=>write(id,old));
+}
+
+function catChange(){
+ const v=$('cat').value; armed=false;
+ $('newbox').hidden=v!=='_new';
+ $('delcat').hidden=!custom().includes(v);
+ $('delcat').textContent='Ta bort kategorin';
+}
+$('cat').onchange=catChange;
+$('delcat').onclick=()=>{
+ if(!armed){armed=true;return $('delcat').textContent='Tryck igen: posterna visas som Övrigt'}
+ write('_cats',{list:custom().filter(c=>c!==$('cat').value)});
+ $('cat').querySelector('option:checked').remove();$('cat').value='Övrigt';catChange();
+};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;$('show').value='all';render()}};
+$('prev').onclick=()=>{month=shift(month,-1);render()};
+$('next').onclick=()=>{month=shift(month,1);render()};
+$('sort').onchange=$('show').onchange=render;
+$('add').onclick=()=>openForm(null);
+$('charts').onclick=e=>{
+ const s=e.target.closest('[data-seg]'), m=e.target.closest('[data-m]'), g=e.target.closest('[data-go]'), h=e.target.closest('[data-hide]'), c=e.target.closest('[data-c]');
+ if(s) seg=seg===s.dataset.seg?null:s.dataset.seg;
+ else if(g){month=g.dataset.go;hm=null}
+ else if(m) hm=m.dataset.m;
+ else if(h){const k=+h.dataset.hide;hid.has(k)?hid.delete(k):hid.add(k)}
+ else if(c){filter=filter===c.dataset.c?null:c.dataset.c;tab='out';$('show').value='all';render();if(filter) $('list').scrollIntoView({behavior:'smooth',block:'start'});return}
+ else return;
+ render();
+};
+$('charts').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('circle')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+$('close').onclick=()=>$('dlg').close();
+$('save').onclick=save; $('del').onclick=remove;
+function showAuto(){
+ const auto=type==='out'&&$('method').value==='auto';
+ $('autohint').hidden=!auto;
+ $('paid').parentNode.hidden=auto;
+}
+$('method').onchange=showAuto;
+function showPer(){
+ const a=parseFloat($('amount').value.replace(/\s/g,'').replace(',','.'))||0, e=+$('every').value;
+ $('per').hidden=!e;
+ if(e) $('per').innerHTML=[['Per månad',1],['Per kvartal',3],['Per år',12]].map(([t,n])=>`<span>${t}<b>${kr(a*n/e)}</b></span>`).join('');
+}
+$('amount').oninput=showPer;
+$('every').onchange=()=>{if(!editing) $('paid').checked=$('every').value==='0';showPer()};
+$('dlg').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();save()}};
+$('undo').onclick=()=>{undo&&undo();$('toast').hidden=true};
+$('chips').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){filter=b.dataset.cat&&filter!==b.dataset.cat?b.dataset.cat:null;render()}};
+$('list').onclick=e=>{
+ const p=e.target.closest('[data-pay]'), ed=e.target.closest('[data-edit]');
+ if(p){const i=items[p.dataset.pay],paid={...i.paid};paid[month]=p.getAttribute('aria-pressed')!=='true';write(p.dataset.pay,{...i,paid})}
+ else if(ed) openForm(ed.dataset.edit);
+};
+
+const root=document.documentElement, hostTheme=root.getAttribute('data-theme');
+function setTheme(t){
+ const v=t||hostTheme;
+ if(v) root.setAttribute('data-theme',v); else root.removeAttribute('data-theme');
+}
+try{const t=localStorage.getItem('koll-theme');if(t==='light'||t==='dark'){$('theme').value=t;setTheme(t)}}catch(e){}
+$('theme').onchange=()=>{const t=$('theme').value;setTheme(t);try{localStorage.setItem('koll-theme',t)}catch(e){}};
+function ready(){$('add').disabled=false;render()}
+function useLocal(){
+ try{items=JSON.parse(localStorage.getItem('koll'))||{}}catch(e){}
+ store=async()=>localStorage.setItem('koll',JSON.stringify(items));
+ $('where').textContent='Sparas bara i den här webbläsaren.';
+ ready();
+}
+(async()=>{
+ render();
+ if(!window.claude||!window.claude.use) return useLocal();
+ try{
+  const db=await claude.use('db'), user=await claude.use('user'), uid=db&&user&&await user.id();
+  if(!uid) return useLocal();
+  const col=db.collection('data/users/'+uid);
+  col.onSnapshot(snap=>{
+   items={};
+   snap.docs.forEach(d=>{const v=d.data();if(v&&(typeof v.date==='string'||d.id==='_cats')) items[d.id]=v});
+   store=(id,v)=>v?col.doc(id).set(v):col.doc(id).delete();
+   $('where').textContent='Sparas privat på ditt Claude-konto.';
+   ready();
+  },()=>{$('status').textContent='Kunde inte hämta dina poster. Ladda om sidan.'});
+ }catch(e){$('status').textContent='Kunde inte hämta dina poster. Ladda om sidan.'}
+})();
+</script>
+</body>
+</html>

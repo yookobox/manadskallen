@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stilguide – La Gazzetta Editorial Design System</title>
+    
+    <!-- Google Fonts: Playfair Display, Bodoni Moda, Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600..800;1,6..96,600&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'carta-light': '#FDF2EE',
+                        'carta-classic': '#F8D5CA',
+                        'inchiostro': '#161618',
+                        'grafite': '#52525B',
+                        'rosso-corsa': '#D92B2B',
+                        'rosso-dark': '#B51F1F',
+                        'seta': '#E2C2B9',
+                    },
+                    fontFamily: {
+                        'playfair': ['"Playfair Display"', 'Georgia', 'serif'],
+                        'bodoni': ['"Bodoni Moda"', 'Georgia', 'serif'],
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                        'jakarta': ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Anpassade redaktionella stilar */
+        body {
+            background-color: #FDF2EE;
+            color: #161618;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Anfans (Drop Cap) */
+        .editorial-dropcap::first-letter {
+            float: left;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 3.75rem;
+            line-height: 0.85;
+            padding-top: 0.25rem;
+            padding-right: 0.75rem;
+            padding-bottom: 0.25rem;
+            color: #D92B2B;
+        }
+
+        /* Subtil pappersstruktur */
+        .paper-texture {
+            background-image: radial-gradient(rgba(22, 22, 24, 0.03) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Toast-animation */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Redaktionella bildfilter – La Gazzetta */
+        .editorial-photo {
+            filter: contrast(1.06) saturate(0.85) sepia(0.08);
+            border: 1px solid #E2C2B9; /* Seta */
+            border-radius: 2px;
+            transition: filter 0.3s ease;
+        }
+        .editorial-photo:hover {
+            filter: contrast(1.08) saturate(1) sepia(0);
+        }
+        .editorial-photo-bw {
+            filter: grayscale(100%) contrast(1.15) sepia(0.05);
+            border: 1px solid #E2C2B9;
+            border-radius: 2px;
+            transition: filter 0.3s ease;
+        }
+        .editorial-photo-bw:hover {
+            filter: grayscale(85%) contrast(1.15) sepia(0.05);
+        }
+        .editorial-photo-raw {
+            filter: none;
+            border: 1px solid #E2C2B9;
+            border-radius: 2px;
+            transition: filter 0.3s ease;
+        }
+    </style>
+</head>
+<body class="paper-texture min-h-screen selection:bg-rosso-corsa selection:text-white">
+
+    <!-- Toppnavigation / Tidningshuvud -->
+    <header class="border-b border-seta bg-carta-light/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between py-3 border-b border-seta/60 text-[11px] font-semibold uppercase tracking-[0.12em] text-grafite">
+                <div class="flex items-center space-x-4">
+                    <span>Design System v1.0</span>
+                    <span class="hidden sm:inline">•</span>
+                    <span class="hidden sm:inline">Inspirerad av La Gazzetta dello Sport</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-rosso-corsa flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rosso-corsa inline-block"></span>
+                        Carta Rosa Edition
+                    </span>
+                </div>
+            </div>
+            
+            <div class="py-6 md:py-8 text-center">
+                <h1 class="font-playfair font-extrabold text-4xl sm:text-5xl md:text-6xl tracking-tight text-inchiostro uppercase">
+                    La Gazzetta <span class="italic font-normal text-rosso-corsa">Stilguide</span>
+                </h1>
+                <p class="mt-2 text-xs sm:text-sm font-medium uppercase tracking-[0.15em] text-grafite">
+                    Visuell identitet, typografi & redaktionella komponenter för webbmagasin
+                </p>
+            </div>
+
+            <!-- Snabbnavigering -->
+            <nav class="flex overflow-x-auto justify-start sm:justify-center gap-6 sm:gap-10 py-3 border-t border-seta text-xs font-bold uppercase tracking-[0.1em] text-inchiostro">
+                <a href="#fargpalett" class="hover:text-rosso-corsa transition-colors whitespace-nowrap py-1">01. Färgpalett</a>
+                <a href="#typografi" class="hover:text-rosso-corsa transition-colors whitespace-nowrap py-1">02. Typografi</a>
+                <a href="#komponenter" class="hover:text-rosso-corsa transition-colors whitespace-nowrap py-1">03. UI-Komponenter</a>
+                <a href="#layout-demo" class="hover:text-rosso-corsa transition-colors whitespace-nowrap py-1">04. Redaktionell Layout</a>
+                <a href="#bildsprak" class="hover:text-rosso-corsa transition-colors whitespace-nowrap py-1">05. Bildspråk</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- SEKTION 1: FÄRGPALETT -->
+        <section id="fargpalett" class="scroll-mt-36">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b-2 border-inchiostro pb-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-rosso-corsa">01 / Färgsystem</span>
+                    <h2 class="font-playfair font-bold text-3xl sm:text-4xl mt-1">Färgpalett (Carta Rosa)</h2>
+                </div>
+                <p class="text-sm text-grafite mt-2 md:mt-0 max-w-md">
+                    Klicka på valfritt färgkort för att kopiera HEX-koden direkt till urklipp.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Färgkort 1 -->
+                <div onclick="copyColor('#FDF2EE', 'Carta Rosa Light')" class="group cursor-pointer border border-seta bg-white/40 hover:border-inchiostro transition-all rounded-sm overflow-hidden flex flex-col">
+                    <div class="h-32 w-full bg-carta-light border-b border-seta flex items-end justify-between p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-1 bg-white/80 text-inchiostro rounded-sm">Primär Bakgrund</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold bg-inchiostro text-white px-2.5 py-1 rounded-sm">Kopiera HEX</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-playfair font-bold text-xl text-inchiostro">Carta Rosa Light</h3>
+                                <code class="text-xs font-mono font-bold text-grafite">#FDF2EE</code>
+                            </div>
+                            <p class="text-xs text-grafite mt-1">RGB: 253, 242, 238</p>
+                        </div>
+                        <p class="text-sm text-inchiostro/80 mt-4 pt-3 border-t border-seta/60">
+                            Huvudbakgrund för hela webbplatsen. Ger tidningskänsla utan att trötta ut ögonen vid långläsning.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Färgkort 2 -->
+                <div onclick="copyColor('#F8D5CA', 'Carta Rosa Classic')" class="group cursor-pointer border border-seta bg-white/40 hover:border-inchiostro transition-all rounded-sm overflow-hidden flex flex-col">
+                    <div class="h-32 w-full bg-carta-classic border-b border-seta flex items-end justify-between p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-1 bg-white/80 text-inchiostro rounded-sm">Sekundär Bakgrund</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold bg-inchiostro text-white px-2.5 py-1 rounded-sm">Kopiera HEX</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-playfair font-bold text-xl text-inchiostro">Carta Rosa Classic</h3>
+                                <code class="text-xs font-mono font-bold text-grafite">#F8D5CA</code>
+                            </div>
+                            <p class="text-xs text-grafite mt-1">RGB: 248, 213, 202</p>
+                        </div>
+                        <p class="text-sm text-inchiostro/80 mt-4 pt-3 border-t border-seta/60">
+                            Används för faktarutor, puffar, nyhetsbrev-registrering, sidfot och bakgrund för utvalda krönikor.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Färgkort 3 -->
+                <div onclick="copyColor('#161618', 'Inchiostro')" class="group cursor-pointer border border-seta bg-white/40 hover:border-inchiostro transition-all rounded-sm overflow-hidden flex flex-col">
+                    <div class="h-32 w-full bg-inchiostro flex items-end justify-between p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-1 bg-white/15 text-white rounded-sm">Primär Text</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold bg-white text-inchiostro px-2.5 py-1 rounded-sm">Kopiera HEX</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-playfair font-bold text-xl text-inchiostro">Inchiostro (Bläck)</h3>
+                                <code class="text-xs font-mono font-bold text-grafite">#161618</code>
+                            </div>
+                            <p class="text-xs text-grafite mt-1">RGB: 22, 22, 24</p>
+                        </div>
+                        <p class="text-sm text-inchiostro/80 mt-4 pt-3 border-t border-seta/60">
+                            Brödtext och huvudrubriker. Mjukare och mer exklusivt än helt kolsvart (#000000).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Färgkort 4 -->
+                <div onclick="copyColor('#52525B', 'Grafite')" class="group cursor-pointer border border-seta bg-white/40 hover:border-inchiostro transition-all rounded-sm overflow-hidden flex flex-col">
+                    <div class="h-32 w-full bg-grafite flex items-end justify-between p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-1 bg-white/15 text-white rounded-sm">Sekundär Text</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold bg-white text-inchiostro px-2.5 py-1 rounded-sm">Kopiera HEX</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-playfair font-bold text-xl text-inchiostro">Grafite</h3>
+                                <code class="text-xs font-mono font-bold text-grafite">#52525B</code>
+                            </div>
+                            <p class="text-xs text-grafite mt-1">RGB: 82, 82, 91</p>
+                        </div>
+                        <p class="text-sm text-inchiostro/80 mt-4 pt-3 border-t border-seta/60">
+                            Bildtexter, datum, författarnamn (bylines), lästid och sekundära ingresser.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Färgkort 5 -->
+                <div onclick="copyColor('#D92B2B', 'Rosso Corsa')" class="group cursor-pointer border border-seta bg-white/40 hover:border-inchiostro transition-all rounded-sm overflow-hidden flex flex-col">
+                    <div class="h-32 w-full bg-rosso-corsa flex items-end justify-between p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-1 bg-white/20 text-white rounded-sm">Accentfärg</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold bg-white text-inchiostro px-2.5 py-1 rounded-sm">Kopiera HEX</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-playfair font-bold text-xl text-inchiostro">Rosso Corsa</h3>
+                                <code class="text-xs font-mono font-bold text-grafite">#D92B2B</code>
+                            </div>
+                            <p class="text-xs text-grafite mt-1">RGB: 217, 43, 43</p>
+                        </div>
+                        <p class="text-sm text-inchiostro/80 mt-4 pt-3 border-t border-seta/60">
+                            Kategorietiketter ("EXKLUSIVT", "ANALYS"), länkar, anfanger och aktiva knappar.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Färgkort 6 -->
+                <div onclick="copyColor('#E2C2B9', 'Seta')" class="group cursor-pointer border border-seta bg-white/40 hover:border-inchiostro transition-all rounded-sm overflow-hidden flex flex-col">
+                    <div class="h-32 w-full bg-seta flex items-end justify-between p-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-1 bg-white/80 text-inchiostro rounded-sm">Avdelare & Ramar</span>
+                        <span class="opacity-0 group-hover:opacity-100 transition-opacity text-xs font-semibold bg-inchiostro text-white px-2.5 py-1 rounded-sm">Kopiera HEX</span>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <h3 class="font-playfair font-bold text-xl text-inchiostro">Seta (Silke)</h3>
+                                <code class="text-xs font-mono font-bold text-grafite">#E2C2B9</code>
+                            </div>
+                            <p class="text-xs text-grafite mt-1">RGB: 226, 194, 185</p>
+                        </div>
+                        <p class="text-sm text-inchiostro/80 mt-4 pt-3 border-t border-seta/60">
+                            Tunna linjer (1px) som separerar artiklar och kolumner, precis som i en tryckt tidning.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKTION 2: TYPOGRAFI -->
+        <section id="typografi" class="scroll-mt-36">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b-2 border-inchiostro pb-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-rosso-corsa">02 / Typografi</span>
+                    <h2 class="font-playfair font-bold text-3xl sm:text-4xl mt-1">Typsnitt & Hierarki</h2>
+                </div>
+                
+                <!-- Interaktiv typsnittsväxlare -->
+                <div class="mt-4 md:mt-0 flex items-center gap-2 bg-carta-classic/70 p-1.5 rounded-sm border border-seta">
+                    <span class="text-xs font-semibold px-2 text-grafite">Stilpaket:</span>
+                    <button id="btn-pair-a" onclick="setFontPair('A')" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-inchiostro text-white rounded-sm transition-colors">
+                        A: Klassisk (Playfair + Inter)
+                    </button>
+                    <button id="btn-pair-b" onclick="setFontPair('B')" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-inchiostro hover:bg-white/60 rounded-sm transition-colors">
+                        B: Modern (Bodoni + Jakarta)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Vänster kolumn: Typsnittsspecifikationer -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="border border-seta bg-white/50 p-6 rounded-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-rosso-corsa">Rubriker & Citat (Serif)</span>
+                        <h3 id="serif-name" class="font-playfair font-bold text-3xl mt-1">Playfair Display</h3>
+                        <p id="serif-desc" class="text-sm text-grafite mt-2">
+                            Hög kontrast mellan tunna och tjocka linjer ger en klassisk, redaktionell tidningskänsla. Kursiven fungerar utmärkt för citat.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-seta font-playfair text-lg tracking-wide" id="serif-specimen">
+                            Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz Åå Ää Öö • 1234567890
+                        </div>
+                    </div>
+
+                    <div class="border border-seta bg-white/50 p-6 rounded-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-[0.1em] text-rosso-corsa">Brödtext & UI (Sans-Serif)</span>
+                        <h3 id="sans-name" class="font-inter font-bold text-2xl mt-1">Inter</h3>
+                        <p id="sans-desc" class="text-sm text-grafite mt-2">
+                            Extremt lättläst på skärm även i långa reportage, och dess neutrala former låter rubrikerna ta plats.
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-seta font-inter text-base" id="sans-specimen">
+                            Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Qq Rr Ss Tt Uu Vv Ww Xx Yy Zz Åå Ää Öö • 1234567890
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Höger kolumn: Typografisk skala -->
+                <div class="lg:col-span-7 border border-seta bg-white/50 p-6 sm:p-8 rounded-sm space-y-6">
+                    <div class="border-b border-seta pb-4">
+                        <div class="flex justify-between text-[11px] font-mono text-grafite mb-1">
+                            <span>H1 / Huvudrubrik</span>
+                            <span>44px (2.75rem) • Line-height: 1.1</span>
+                        </div>
+                        <h1 id="demo-h1" class="font-playfair font-bold text-3xl sm:text-[44px] leading-[1.1] text-inchiostro">
+                            Italiensk fotboll i ny guldålder
+                        </h1>
+                    </div>
+
+                    <div class="border-b border-seta pb-4">
+                        <div class="flex justify-between text-[11px] font-mono text-grafite mb-1">
+                            <span>H2 / Sektionsrubrik</span>
+                            <span>28px (1.75rem) • Line-height: 1.2</span>
+                        </div>
+                        <h2 id="demo-h2" class="font-playfair font-bold text-2xl sm:text-[28px] leading-[1.2] text-inchiostro">
+                            Taktisk revolution från Milano till Neapel
+                        </h2>
+                    </div>
+
+                    <div class="border-b border-seta pb-4">
+                        <div class="flex justify-between text-[11px] font-mono text-grafite mb-1">
+                            <span>H3 / Mellanrubrik</span>
+                            <span>20px (1.25rem) • Line-height: 1.3</span>
+                        </div>
+                        <h3 id="demo-h3" class="font-playfair font-semibold text-xl leading-[1.3] text-inchiostro">
+                            Så byggdes framtidens mittfält bakom kulisserna
+                        </h3>
+                    </div>
+
+                    <div class="border-b border-seta pb-4">
+                        <div class="flex justify-between text-[11px] font-mono text-grafite mb-1">
+                            <span>Brödtext / Löptext</span>
+                            <span>16px (1rem) • Line-height: 1.65</span>
+                        </div>
+                        <p id="demo-body" class="font-inter text-base leading-[1.65] text-inchiostro/90">
+                            När morgondimman lättar över träningsanläggningen utanför Milano är det tydligt att något har förändrats. Tempoväxlingarna är skarpare, presspelet mer synkroniserat och publiken på läktarna känner vittringen av europeisk storhet igen.
+                        </p>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-[11px] font-mono text-grafite mb-1">
+                            <span>Metadata & Etiketter</span>
+                            <span>11px • Uppercase • Tracking: 0.08em</span>
+                        </div>
+                        <p id="demo-meta" class="font-inter text-[11px] font-bold uppercase tracking-[0.08em] text-grafite">
+                            12 DECEMBER 2026 • AV MARCO ROSSI • LÄSTID 6 MIN
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKTION 3: VISUELLA UI-KOMPONENTER -->
+        <section id="komponenter" class="scroll-mt-36">
+            <div class="border-b-2 border-inchiostro pb-4 mb-8">
+                <span class="text-xs font-bold uppercase tracking-[0.12em] text-rosso-corsa">03 / UI-Kit</span>
+                <h2 class="font-playfair font-bold text-3xl sm:text-4xl mt-1">Redaktionella Komponenter</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Komponent 1: Etiketter & Knappar -->
+                <div class="border border-seta bg-white/50 p-6 rounded-sm flex flex-col justify-between space-y-6">
+                    <div>
+                        <span class="text-[11px] font-mono text-grafite block mb-3">03.1 • Etiketter & Knappar</span>
+                        <div class="flex flex-wrap gap-2 mb-6">
+                            <span class="bg-rosso-corsa text-white text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1 rounded-sm">Exklusivt</span>
+                            <span class="bg-inchiostro text-white text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1 rounded-sm">Analys</span>
+                            <span class="bg-carta-classic text-inchiostro border border-seta text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1 rounded-sm">Krönika</span>
+                            <span class="text-rosso-corsa border border-rosso-corsa text-[11px] font-bold uppercase tracking-[0.08em] px-2.5 py-1 rounded-sm">Live</span>
+                        </div>
+
+                        <div class="space-y-3">
+                            <button onclick="showToast('Primär åtgärd aktiverad')" class="w-full bg-inchiostro hover:bg-rosso-corsa text-white text-xs font-bold uppercase tracking-[0.1em] py-3 px-5 rounded-sm transition-colors flex items-center justify-center gap-2">
+                                <span>Läs hela reportaget</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                            </button>
+                            
+                            <button onclick="showToast('Sparad i din läslista')" class="w-full bg-transparent hover:bg-carta-classic text-inchiostro border border-inchiostro text-xs font-bold uppercase tracking-[0.1em] py-3 px-5 rounded-sm transition-colors flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
+                                <span>Spara artikel</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-grafite border-t border-seta pt-3">
+                        Skarpa hörn (2px radius) och tydliga kontraster skapar tidningskänsla.
+                    </p>
+                </div>
+
+                <!-- Komponent 2: Citatblock & Anfang -->
+                <div class="border border-seta bg-white/50 p-6 rounded-sm flex flex-col justify-between space-y-6">
+                    <div>
+                        <span class="text-[11px] font-mono text-grafite block mb-3">03.2 • Citat & Anfans (Drop Cap)</span>
+                        
+                        <blockquote class="border-l-4 border-rosso-corsa bg-carta-classic/40 p-4 my-3">
+                            <p class="font-playfair italic text-lg sm:text-xl text-inchiostro leading-snug">
+                                ”Fotboll handlar inte bara om taktik på ett papper – det är teater inför sextiotusen åskådare.”
+                            </p>
+                            <footer class="mt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-grafite">
+                                — Arrigo Sacchi, Tränarlegend
+                            </footer>
+                        </blockquote>
+
+                        <p class="editorial-dropcap text-sm leading-relaxed text-inchiostro/90 mt-4">
+                            Redan i första spelminuten satte hemmalaget tonen. Genom att låta den första bokstaven i brödtexten ta plats i rött skapas en omedelbar ingång i texten.
+                        </p>
+                    </div>
+                    <p class="text-xs text-grafite border-t border-seta pt-3">
+                        Använd <code>.editorial-dropcap</code> på första stycket i längre reportage.
+                    </p>
+                </div>
+
+                <!-- Komponent 3: Byline, Faktaruta & Nyhetsbrev -->
+                <div class="border border-seta bg-carta-classic/60 p-6 rounded-sm flex flex-col justify-between space-y-6">
+                    <div>
+                        <span class="text-[11px] font-mono text-grafite block mb-3">03.3 • Faktaruta & Skribent</span>
+                        
+                        <!-- Skribentprofil -->
+                        <div class="flex items-center gap-3 pb-4 border-b border-seta">
+                            <div class="w-11 h-11 rounded-full bg-inchiostro text-carta-light font-playfair font-bold flex items-center justify-center text-lg border border-rosso-corsa">
+                                MR
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-inchiostro">Marco Rossi</div>
+                                <div class="text-xs text-grafite">Chefredaktör & Italiensk korrespondent</div>
+                            </div>
+                        </div>
+
+                        <!-- Faktapunkter -->
+                        <div class="mt-4">
+                            <h4 class="text-xs font-bold uppercase tracking-[0.1em] text-rosso-corsa mb-2">Snabbfakta: Serie A 2026</h4>
+                            <ul class="space-y-2 text-sm text-inchiostro">
+                                <li class="flex justify-between border-b border-seta/70 pb-1">
+                                    <span class="text-grafite">Publiksnitt:</span>
+                                    <span class="font-semibold">31 450 åskådare</span>
+                                </li>
+                                <li class="flex justify-between border-b border-seta/70 pb-1">
+                                    <span class="text-grafite">Målsnitt / match:</span>
+                                    <span class="font-semibold">2.84 mål</span>
+                                </li>
+                                <li class="flex justify-between">
+                                    <span class="text-grafite">Grundad:</span>
+                                    <span class="font-semibold">1896 (La Gazzetta)</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Mini-formulär -->
+                    <form onsubmit="event.preventDefault(); showToast('Tack! Du prenumererar nu på morgonutgåvan.'); this.reset();" class="pt-3 border-t border-seta">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-inchiostro mb-1.5">Morgonens Rosa Brev</label>
+                        <div class="flex gap-1.5">
+                            <input type="email" required placeholder="din@epost.se" class="flex-1 bg-carta-light border border-seta focus:border-inchiostro focus:outline-none px-3 py-2 text-xs rounded-sm">
+                            <button type="submit" class="bg-rosso-corsa hover:bg-rosso-dark text-white text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-sm transition-colors">
+                                Gå med
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEKTION 4: LIVE REDAKTIONELL LAYOUT-DEMO -->
+        <section id="layout-demo" class="scroll-mt-36">
+            <div class="border-b-2 border-inchiostro pb-4 mb-8 flex flex-col sm:flex-row sm:items-end justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-rosso-corsa">04 / Helhetsintryck</span>
+                    <h2 class="font-playfair font-bold text-3xl sm:text-4xl mt-1">Tidningssida i Praktiken</h2>
+                </div>
+                <span class="text-xs font-medium text-grafite mt-2 sm:mt-0">Exempel på hur 1px-rutnätet och färgerna samverkar</span>
+            </div>
+
+            <!-- Tidningsgrid med tunna 1px linjer -->
+            <div class="border-t border-b border-inchiostro py-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0">
+                    
+                    <!-- Huvudartikel (Vänster/Mitten - 8 kolumner) -->
+                    <article class="lg:col-span-8 lg:pr-8 lg:border-r border-seta flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="bg-rosso-corsa text-white text-[10px] font-bold uppercase tracking-[0.1em] px-2 py-0.5 rounded-sm">Huvudnummer</span>
+                                <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-grafite">Milano • San Siro</span>
+                            </div>
+                            
+                            <h3 class="font-playfair font-extrabold text-3xl sm:text-4xl md:text-5xl leading-[1.08] text-inchiostro hover:text-rosso-corsa transition-colors cursor-pointer">
+                                Natten då San Siro kokade: ”Vi skrev historia i regnet”
+                            </h3>
+                            
+                            <p class="mt-4 text-base sm:text-lg text-grafite leading-relaxed">
+                                Med tre minuter kvar på matchklockan avgjordes derbyt som hela Italien stannade upp för att se. Följ med in i omklädningsrummet efter slutsignalen.
+                            </p>
+
+                            <!-- Redaktionell illustration / SVG-grafik istället för extern bild -->
+                            <div class="mt-6 border border-seta bg-carta-classic/50 p-6 sm:p-10 relative overflow-hidden">
+                                <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+                                    <div class="space-y-2 max-w-md">
+                                        <span class="text-[11px] font-bold uppercase tracking-[0.12em] text-rosso-corsa">Matchstatistik • Derby della Madonnina</span>
+                                        <div class="font-playfair font-bold text-4xl sm:text-5xl text-inchiostro">2 — 1</div>
+                                        <p class="text-xs text-grafite">Bollinnehav: 54% – 46% • Avslut på mål: 9 – 6 • Publik: 75 817</p>
+                                    </div>
+                                    <!-- Stiliserad taktikplan i SVG -->
+                                    <svg class="w-44 h-28 text-inchiostro/80 shrink-0" viewBox="0 0 200 120" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="4" y="4" width="192" height="112" rx="2" stroke="#161618"/>
+                                        <line x1="100" y1="4" x2="100" y2="116" stroke="#E2C2B9"/>
+                                        <circle cx="100" cy="60" r="18" stroke="#E2C2B9"/>
+                                        <rect x="4" y="34" width="26" height="52" stroke="#E2C2B9"/>
+                                        <rect x="170" y="34" width="26" height="52" stroke="#E2C2B9"/>
+                                        <!-- Spelarpunkter -->
+                                        <circle cx="55" cy="35" r="4" fill="#D92B2B" stroke="none"/>
+                                        <circle cx="75" cy="60" r="4" fill="#D92B2B" stroke="none"/>
+                                        <circle cx="55" cy="85" r="4" fill="#D92B2B" stroke="none"/>
+                                        <circle cx="130" cy="45" r="4" fill="#161618" stroke="none"/>
+                                        <circle cx="130" cy="75" r="4" fill="#161618" stroke="none"/>
+                                        <path d="M75 60 Q 110 30, 155 48" stroke="#D92B2B" stroke-dasharray="3 3"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-4 border-t border-seta flex flex-wrap items-center justify-between gap-2 text-xs text-grafite">
+                            <span class="font-semibold text-inchiostro">Av Elena Conti & Marco Rossi</span>
+                            <span>Uppdaterad för 14 minuter sedan</span>
+                        </div>
+                    </article>
+
+                    <!-- Sidospalt (Höger - 4 kolumner) -->
+                    <div class="lg:col-span-4 lg:pl-8 flex flex-col justify-between space-y-6">
+                        
+                        <!-- Sidoartikel 1 -->
+                        <article class="pb-6 border-b border-seta">
+                            <span class="text-[10px] font-bold uppercase tracking-[0.1em] text-rosso-corsa">Krönika</span>
+                            <h4 class="font-playfair font-bold text-xl leading-snug mt-1 hover:text-rosso-corsa transition-colors cursor-pointer">
+                                Varför den klassiska nummer 10-rollen aldrig dör i Serie A
+                            </h4>
+                            <p class="text-sm text-grafite mt-2 line-clamp-3">
+                                Trots modern pressfotboll och fysiska krav fortsätter kreatörerna att styra tempot i Italien.
+                            </p>
+                            <div class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-grafite">
+                                Luca Toni • 4 min läsning
+                            </div>
+                        </article>
+
+                        <!-- Sidoartikel 2 -->
+                        <article class="pb-6 border-b border-seta">
+                            <span class="text-[10px] font-bold uppercase tracking-[0.1em] text-rosso-corsa">Design & Kultur</span>
+                            <h4 class="font-playfair font-bold text-xl leading-snug mt-1 hover:text-rosso-corsa transition-colors cursor-pointer">
+                                Från cykelbud till kulturikon: Historien om det rosa papperet
+                            </h4>
+                            <p class="text-sm text-grafite mt-2 line-clamp-3">
+                                Hur ett tryckerimisstag 1899 skapade världens mest igenkännbara sporttidning.
+                            </p>
+                            <div class="mt-3 text-[11px] font-semibold uppercase tracking-wider text-grafite">
+                                Giulia Bianchi • 7 min läsning
+                            </div>
+                        </article>
+
+                        <!-- Mest lästa lista -->
+                        <div class="bg-carta-classic/50 p-4 border border-seta">
+                            <h5 class="text-xs font-bold uppercase tracking-[0.1em] text-inchiostro border-b border-seta pb-2 mb-3">
+                                Mest läst just nu
+                            </h5>
+                            <ol class="space-y-3 text-sm">
+                                <li class="flex gap-3 items-baseline">
+                                    <span class="font-playfair font-bold text-lg text-rosso-corsa">01</span>
+                                    <a href="#layout-demo" class="font-medium hover:underline">Betygen: Han var bäst på plan i derbyt</a>
+                                </li>
+                                <li class="flex gap-3 items-baseline">
+                                    <span class="font-playfair font-bold text-lg text-rosso-corsa">02</span>
+                                    <a href="#layout-demo" class="font-medium hover:underline">Guide: Bästa espresson runt stadion</a>
+                                </li>
+                                <li class="flex gap-3 items-baseline">
+                                    <span class="font-playfair font-bold text-lg text-rosso-corsa">03</span>
+                                    <a href="#layout-demo" class="font-medium hover:underline">Silly Season: Alla klara övergångar</a>
+                                </li>
+                            </ol>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEKTION 5: BILDSPRÅK & FOTOREGI -->
+        <section id="bildsprak" class="scroll-mt-36">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b-2 border-inchiostro pb-4 mb-8">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-[0.12em] text-rosso-corsa">05 / Bildspråk, Fotoregi & Video</span>
+                    <h2 class="font-playfair font-bold text-3xl sm:text-4xl mt-1">Estetik, Filter, Bildformat & Rörligt</h2>
+                </div>
+                <!-- Interaktiv filterväxlare -->
+                <div class="mt-4 md:mt-0 flex items-center gap-1.5 bg-carta-classic/70 p-1.5 rounded-sm border border-seta">
+                    <span class="text-xs font-semibold px-2 text-grafite hidden sm:inline">Filter:</span>
+                    <button id="btn-filter-editorial" onclick="setPhotoFilter('editorial')" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-inchiostro text-white rounded-sm transition-colors">
+                        Editorial
+                    </button>
+                    <button id="btn-filter-bw" onclick="setPhotoFilter('bw')" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-inchiostro hover:bg-white/60 rounded-sm transition-colors">
+                        Svartvitt
+                    </button>
+                    <button id="btn-filter-raw" onclick="setPhotoFilter('raw')" class="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-inchiostro hover:bg-white/60 rounded-sm transition-colors">
+                        Original
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bildexempel i olika format -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 mb-10">
+                <!-- Hero 16:9 -->
+                <figure class="md:col-span-7 flex flex-col">
+                    <div class="aspect-video w-full overflow-hidden bg-carta-classic">
+                        <img
+                            data-editorial-demo
+                            src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1200&q=80"
+                            alt="Kvällsmatch under strålkastarljus på en klassisk italiensk arena"
+                            class="w-full h-full object-cover editorial-photo"
+                            onerror="this.src='https://placehold.co/1200x675/F8D5CA/161618?text=16%3A9+Hero+Foto'"
+                        >
+                    </div>
+                    <figcaption class="mt-2 flex flex-wrap justify-between items-baseline gap-2 text-[11px] text-grafite">
+                        <span><strong>16:9 • Huvudnummer:</strong> Filmisk närvaro, strålkastarljus och dämpad mättnad.</span>
+                        <span class="font-bold uppercase tracking-[0.08em]">FOTO: ARCHIVIO</span>
+                    </figcaption>
+                </figure>
+
+                <!-- Porträtt / Krönika 4:5 -->
+                <figure class="md:col-span-5 flex flex-col">
+                    <div class="aspect-[4/5] md:aspect-auto md:h-full w-full overflow-hidden bg-carta-classic">
+                        <img
+                            data-editorial-demo
+                            src="https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=800&q=80"
+                            alt="Espresso på morgonen inför matchdag"
+                            class="w-full h-full object-cover editorial-photo-bw"
+                            onerror="this.src='https://placehold.co/800x1000/F8D5CA/161618?text=4%3A5+Portratt'"
+                        >
+                    </div>
+                    <figcaption class="mt-2 flex flex-wrap justify-between items-baseline gap-2 text-[11px] text-grafite">
+                        <span><strong>4:5 • Krönika & Miljö:</strong> Varmt svartvitt med hög kontrast.</span>
+                        <span class="font-bold uppercase tracking-[0.08em]">FOTO: REDAKTIONEN</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <!-- Riktlinjer för Foto i 3 kolumner -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                <div class="border border-seta bg-white/50 p-6 rounded-sm space-y-3">
+                    <span class="text-[11px] font-mono text-grafite">05.1 • Estetik & Ton</span>
+                    <h3 class="font-playfair font-bold text-xl text-inchiostro">Analog filmkänsla</h3>
+                    <p class="text-sm text-inchiostro/85 leading-relaxed">
+                        Bilder ska kännas tryckta på papper – inte som sterila stockfoton. Dra ner färgmättnaden (<code>0.85–0.90</code>), lägg på en lätt kornighet (grain) och låt varma skuggor och hudtoner dominera.
+                    </p>
+                </div>
+
+                <div class="border border-seta bg-white/50 p-6 rounded-sm space-y-3">
+                    <span class="text-[11px] font-mono text-grafite">05.2 • Färgharmoni</span>
+                    <h3 class="font-playfair font-bold text-xl text-inchiostro">Sparsamhet med rött</h3>
+                    <p class="text-sm text-inchiostro/85 leading-relaxed">
+                        Håll foton i neutrala toner (grafit, beige, olivgrönt, dämpat blått) så att knappar, etiketter och anfanger i <strong>Rosso Corsa (#D92B2B)</strong> får maximal genomslagskraft.
+                    </p>
+                </div>
+
+                <div class="border border-seta bg-white/50 p-6 rounded-sm space-y-3">
+                    <span class="text-[11px] font-mono text-grafite">05.3 • Ramar & CSS</span>
+                    <h3 class="font-playfair font-bold text-xl text-inchiostro">Skarpa hörn & Seta-ram</h3>
+                    <p class="text-sm text-inchiostro/85 leading-relaxed">
+                        Använd alltid <code>2px</code> hörnradie (<code>rounded-sm</code>) och en <code>1px</code> ram i <strong>Seta (#E2C2B9)</strong>. Bildtexter sätts i Inter 11px med fotografens namn i versaler.
+                    </p>
+                </div>
+            </div>
+
+            <!-- DELAVSNITT: VIDEO & RÖRLIGT -->
+            <div class="border-t border-seta pt-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-6">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-[0.12em] text-rosso-corsa">05.4 / Video & Rörligt</span>
+                        <h3 class="font-playfair font-bold text-2xl sm:text-3xl mt-1 text-inchiostro">Riktlinjer för Webb-TV, Reportage & Socialt</h3>
+                    </div>
+                    <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-grafite mt-2 sm:mt-0">24 fps • Varm Grade • Subtil Grain</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Vänster: Stiliserad Videospelare / Demo-frame -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="relative aspect-video w-full bg-inchiostro border border-seta rounded-sm overflow-hidden group">
+                            <img
+                                data-editorial-demo
+                                src="https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=80"
+                                alt="Exempelruta för redaktionell video från läktaren"
+                                class="w-full h-full object-cover opacity-85 editorial-photo"
+                                onerror="this.src='https://placehold.co/1200x675/161618/FDF2EE?text=Video+Frame+16%3A9'"
+                            >
+                            <!-- Mjuk gradient för läsbarhet -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-inchiostro/90 via-inchiostro/20 to-transparent"></div>
+
+                            <!-- Spela-knapp i Rosso Corsa -->
+                            <button onclick="showToast('Video-demo: 24 fps, analog LUT & läktarljud')" class="absolute inset-0 flex items-center justify-center focus:outline-none">
+                                <span class="w-16 h-16 rounded-full bg-rosso-corsa/95 hover:bg-rosso-dark text-white flex items-center justify-center shadow-lg transition-transform group-hover:scale-105">
+                                    <svg class="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </span>
+                            </button>
+
+                            <!-- Exempel på Lower Third / Namnskylt -->
+                            <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4">
+                                <div class="bg-carta-light/95 border-l-4 border-rosso-corsa px-3.5 py-2 rounded-sm shadow">
+                                    <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-rosso-corsa">Inslag • 04:12</div>
+                                    <div class="font-playfair font-bold text-sm sm:text-base text-inchiostro leading-tight">
+                                        Marco Rossi — ”Så avgjordes derbyt i andra halvlek”
+                                    </div>
+                                </div>
+                                <span class="hidden sm:inline-block bg-inchiostro/85 text-carta-light border border-seta/40 text-[10px] font-bold uppercase tracking-[0.1em] px-2 py-1 rounded-sm">
+                                    16:9 HD
+                                </span>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-[11px] text-grafite">
+                            <strong>Exempel på namnskylt (Lower Third):</strong> Bakgrund i <code>Carta Rosa Light</code> (95% opacitet), vänsterkant i <code>Rosso Corsa</code> (4px), namn i <code>Playfair Display</code>.
+                        </p>
+                    </div>
+
+                    <!-- Höger: Specifikationer för Video -->
+                    <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div class="border border-seta bg-white/50 p-4 rounded-sm">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <h4 class="font-playfair font-bold text-lg text-inchiostro">Klipprytm & Kamera</h4>
+                                <span class="text-[10px] font-mono text-rosso-corsa font-bold">24 / 25 fps</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-inchiostro/85 leading-relaxed">
+                                Filmiskt och lugnt tempo. Låt scener andas i 3–5 sekunder med stativ eller mjuk handhållen kamera. Undvik hektiska TikTok-klipp, snabba zoomningar och flashiga övergångar – använd rena klipp (hard cuts) eller mjuka övertoningar.
+                            </p>
+                        </div>
+
+                        <div class="border border-seta bg-white/50 p-4 rounded-sm">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <h4 class="font-playfair font-bold text-lg text-inchiostro">Color Grading & Ljud</h4>
+                                <span class="text-[10px] font-mono text-rosso-corsa font-bold">Warm LUT</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-inchiostro/85 leading-relaxed">
+                                Samma analoga karaktär som stillbilderna: lätt dämpad mättnad, varma högdagrar och diskret filmkorn. Lyft fram <strong>naturligt miljöljud</strong> (läktarsång, bollträffar, espressobryggare) framför generisk bakgrundsmusik.
+                            </p>
+                        </div>
+
+                        <div class="border border-seta bg-carta-classic/50 p-4 rounded-sm sm:col-span-2 lg:col-span-1">
+                            <h4 class="text-xs font-bold uppercase tracking-[0.1em] text-inchiostro mb-2">Format & Textning</h4>
+                            <ul class="space-y-1.5 text-xs text-inchiostro/90">
+                                <li class="flex justify-between border-b border-seta/70 pb-1">
+                                    <span class="text-grafite">Huvudinslag & Webb:</span>
+                                    <span class="font-semibold">16:9 (3–8 min)</span>
+                                </li>
+                                <li class="flex justify-between border-b border-seta/70 pb-1">
+                                    <span class="text-grafite">Reels / Vertikalt:</span>
+                                    <span class="font-semibold">9:16 (max 60 sek)</span>
+                                </li>
+                                <li class="flex justify-between">
+                                    <span class="text-grafite">Undertexter (Captions):</span>
+                                    <span class="font-semibold">Inter Medium • #FDF2EE på #161618</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sidfot -->
+    <footer class="bg-carta-classic border-t border-seta mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                <div class="text-center md:text-left">
+                    <span class="font-playfair font-extrabold text-2xl uppercase tracking-tight text-inchiostro">
+                        La Gazzetta <span class="italic font-normal text-rosso-corsa">Stilguide</span>
+                    </span>
+                    <p class="text-xs text-grafite mt-1">
+                        Designsystem för digitala magasin • Carta Rosa Edition
+                    </p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 text-xs font-bold uppercase tracking-[0.1em] text-inchiostro">
+                    <a href="#fargpalett" class="hover:text-rosso-corsa">Färger</a>
+                    <a href="#typografi" class="hover:text-rosso-corsa">Typografi</a>
+                    <a href="#komponenter" class="hover:text-rosso-corsa">Komponenter</a>
+                    <a href="#layout-demo" class="hover:text-rosso-corsa">Layout</a>
+                    <a href="#bildsprak" class="hover:text-rosso-corsa">Bildspråk</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast-notis för kopiering och interaktion -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+        <div class="bg-inchiostro text-carta-light border border-rosso-corsa px-4 py-3 rounded-sm shadow-lg flex items-center gap-3 toast-enter">
+            <span class="w-2 h-2 rounded-full bg-rosso-corsa"></span>
+            <span id="toast-message" class="text-xs font-semibold tracking-wide">Kopierad!</span>
+        </div>
+    </div>
+
+    <script>
+        // Funktion för att kopiera färgkod till urklipp (fungerar i iframes)
+        function copyColor(hex, name) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = hex;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Kopierade ${name} (${hex})`);
+            } catch (err) {
+                showToast(`Färgkod: ${hex}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // Visa diskret meddelanderuta
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Växla mellan typsnittspaket A och B i realtid
+        function setFontPair(pair) {
+            const btnA = document.getElementById('btn-pair-a');
+            const btnB = document.getElementById('btn-pair-b');
+            
+            const serifName = document.getElementById('serif-name');
+            const serifDesc = document.getElementById('serif-desc');
+            const serifSpecimen = document.getElementById('serif-specimen');
+            
+            const sansName = document.getElementById('sans-name');
+            const sansDesc = document.getElementById('sans-desc');
+            const sansSpecimen = document.getElementById('sans-specimen');
+
+            const demoH1 = document.getElementById('demo-h1');
+            const demoH2 = document.getElementById('demo-h2');
+            const demoH3 = document.getElementById('demo-h3');
+            const demoBody = document.getElementById('demo-body');
+            const demoMeta = document.getElementById('demo-meta');
+
+            if (pair === 'A') {
+                // Knappstilar
+                btnA.className = 'px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-inchiostro text-white rounded-sm transition-colors';
+                btnB.className = 'px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-inchiostro hover:bg-white/60 rounded-sm transition-colors';
+
+                // Uppdatera texter och typsnitt
+                serifName.textContent = 'Playfair Display';
+                serifName.className = 'font-playfair font-bold text-3xl mt-1';
+                serifDesc.textContent = 'Hög kontrast mellan tunna och tjocka linjer ger en klassisk, redaktionell tidningskänsla. Kursiven fungerar utmärkt för citat.';
+                serifSpecimen.className = 'mt-4 pt-4 border-t border-seta font-playfair text-lg tracking-wide';
+
+                sansName.textContent = 'Inter';
+                sansName.className = 'font-inter font-bold text-2xl mt-1';
+                sansDesc.textContent = 'Extremt lättläst på skärm även i långa reportage, och dess neutrala former låter rubrikerna ta plats.';
+                sansSpecimen.className = 'mt-4 pt-4 border-t border-seta font-inter text-base';
+
+                demoH1.className = 'font-playfair font-bold text-3xl sm:text-[44px] leading-[1.1] text-inchiostro';
+                demoH2.className = 'font-playfair font-bold text-2xl sm:text-[28px] leading-[1.2] text-inchiostro';
+                demoH3.className = 'font-playfair font-semibold text-xl leading-[1.3] text-inchiostro';
+                demoBody.className = 'font-inter text-base leading-[1.65] text-inchiostro/90';
+                demoMeta.className = 'font-inter text-[11px] font-bold uppercase tracking-[0.08em] text-grafite';
+                
+                showToast('Visar stilpaket A: Playfair Display + Inter');
+            } else {
+                // Knappstilar
+                btnB.className = 'px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-inchiostro text-white rounded-sm transition-colors';
+                btnA.className = 'px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-inchiostro hover:bg-white/60 rounded-sm transition-colors';
+
+                // Uppdatera texter och typsnitt
+                serifName.textContent = 'Bodoni Moda';
+                serifName.className = 'font-bodoni font-bold text-3xl mt-1';
+                serifDesc.textContent = 'En klassisk italiensk font som andas mode, sport och design. Ger dramatisk kontrast i stora rubriker.';
+                serifSpecimen.className = 'mt-4 pt-4 border-t border-seta font-bodoni text-lg tracking-wide';
+
+                sansName.textContent = 'Plus Jakarta Sans';
+                sansName.className = 'font-jakarta font-bold text-2xl mt-1';
+                sansDesc.textContent = 'En geometrisk sans-serif med en modern, varm ton som mjukar upp den skarpa Bodoni-fonten.';
+                sansSpecimen.className = 'mt-4 pt-4 border-t border-seta font-jakarta text-base';
+
+                demoH1.className = 'font-bodoni font-bold text-3xl sm:text-[44px] leading-[1.1] text-inchiostro';
+                demoH2.className = 'font-bodoni font-bold text-2xl sm:text-[28px] leading-[1.2] text-inchiostro';
+                demoH3.className = 'font-bodoni font-semibold text-xl leading-[1.3] text-inchiostro';
+                demoBody.className = 'font-jakarta text-base leading-[1.65] text-inchiostro/90';
+                demoMeta.className = 'font-jakarta text-[11px] font-bold uppercase tracking-[0.08em] text-grafite';
+
+                showToast('Visar stilpaket B: Bodoni Moda + Plus Jakarta Sans');
+            }
+        }
+
+        // Växla bildfilter i sektion 05
+        function setPhotoFilter(mode) {
+            const imgs = document.querySelectorAll('[data-editorial-demo]');
+            const btns = {
+                editorial: document.getElementById('btn-filter-editorial'),
+                bw: document.getElementById('btn-filter-bw'),
+                raw: document.getElementById('btn-filter-raw')
+            };
+
+            const activeCls = 'px-3 py-1.5 text-xs font-bold uppercase tracking-wider bg-inchiostro text-white rounded-sm transition-colors';
+            const inactiveCls = 'px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-inchiostro hover:bg-white/60 rounded-sm transition-colors';
+
+            Object.keys(btns).forEach(k => {
+                if (btns[k]) btns[k].className = (k === mode) ? activeCls : inactiveCls;
+            });
+
+            imgs.forEach(img => {
+                img.classList.remove('editorial-photo', 'editorial-photo-bw', 'editorial-photo-raw');
+                if (mode === 'editorial') img.classList.add('editorial-photo');
+                if (mode === 'bw') img.classList.add('editorial-photo-bw');
+                if (mode === 'raw') img.classList.add('editorial-photo-raw');
+            });
+
+            const labels = {
+                editorial: 'Editorial (kontrast + varm sepia)',
+                bw: 'Svartvitt (klassisk krönikalook)',
+                raw: 'Original (utan filter)'
+            };
+            showToast(`Bildfilter: ${labels[mode]}`);
+        }
+    </script>
+</body>
+</html>

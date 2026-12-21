@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Månadskoll – Minimalistiskt UI-Kit (La Gazzetta Edition)</title>
+    
+    <!-- Google Fonts enligt stilguiden -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'carta-light': '#FDF2EE',
+                        'carta-classic': '#F8D5CA',
+                        'inchiostro': '#161618',
+                        'grafite': '#52525B',
+                        'rosso-corsa': '#D92B2B',
+                        'rosso-dark': '#B51F1F',
+                        'seta': '#E2C2B9',
+                        'verde-salvia': '#1F6F4A',
+                    },
+                    fontFamily: {
+                        'playfair': ['"Playfair Display"', 'Georgia', 'serif'],
+                        'inter': ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDF2EE;
+            color: #161618;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-rosso-corsa selection:text-white pb-20">
+
+    <!-- Toppnavigation -->
+    <header class="border-b border-seta bg-carta-light/95 backdrop-blur-sm sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6">
+            <div class="h-14 flex items-center justify-between gap-4">
+                <!-- Minimalistisk Vektorlogotyp -->
+                <svg class="h-6 w-auto" viewBox="0 0 210 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="0" y="23" font-family="'Playfair Display', Georgia, serif" font-weight="700" font-size="21" fill="#161618" letter-spacing="0.04em">MÅNADS</text>
+                    <text x="98" y="23" font-family="'Playfair Display', Georgia, serif" font-weight="400" font-style="italic" font-size="21" fill="#D92B2B" letter-spacing="0.02em">KOLL</text>
+                    <circle cx="164" cy="20" r="2.5" fill="#D92B2B"/>
+                </svg>
+
+                <nav class="flex gap-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-grafite">
+                    <a href="#logotyper" class="hover:text-inchiostro transition-colors">Logotyp</a>
+                    <a href="#ikoner" class="hover:text-inchiostro transition-colors">Ikoner</a>
+                    <a href="#komponenter" class="hover:text-inchiostro transition-colors">Komponenter</a>
+                    <a href="#live-app" class="text-rosso-corsa hover:text-rosso-dark transition-colors">Preview</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-16">
+
+        <!-- Intro -->
+        <div class="border-b border-seta pb-6">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-rosso-corsa">Minimalist Edition</span>
+            <h1 class="font-playfair font-bold text-3xl sm:text-4xl mt-1 text-inchiostro">Diskreta komponenter som lyfter texten</h1>
+            <p class="text-sm text-grafite mt-2 max-w-2xl">
+                Avskalade vektorer och tunna linjer inspirerade av La Gazzetta. Klicka på valfri logotyp eller ikon för att kopiera SVG-koden direkt.
+            </p>
+        </div>
+
+        <!-- SEKTION 1: MINIMALISTISKA LOGOTYPER -->
+        <section id="logotyper" class="scroll-mt-24">
+            <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-grafite mb-4">01 / Logotypvarianter</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                
+                <!-- Variant A: Typografisk med röd punkt -->
+                <div class="border border-seta bg-white/40 p-5 rounded-sm flex flex-col justify-between gap-6">
+                    <div class="flex items-center justify-center py-4">
+                        <svg id="svg-logo-dot" class="h-7 w-auto" viewBox="0 0 180 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="0" y="23" font-family="'Playfair Display', Georgia, serif" font-weight="700" font-size="21" fill="#161618" letter-spacing="0.04em">MÅNADS</text>
+                            <text x="98" y="23" font-family="'Playfair Display', Georgia, serif" font-weight="400" font-style="italic" font-size="21" fill="#D92B2B" letter-spacing="0.02em">KOLL</text>
+                            <circle cx="164" cy="20" r="2.5" fill="#D92B2B"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-seta/70 pt-3">
+                        <span class="text-[11px] text-grafite">Med punkt-accent</span>
+                        <button onclick="copySVG('svg-logo-dot', 'Logotyp (punkt)')" class="text-[11px] font-bold uppercase tracking-wider text-inchiostro hover:text-rosso-corsa transition-colors">Kopiera SVG</button>
+                    </div>
+                </div>
+
+                <!-- Variant B: Enkel understruken -->
+                <div class="border border-seta bg-white/40 p-5 rounded-sm flex flex-col justify-between gap-6">
+                    <div class="flex items-center justify-center py-4">
+                        <svg id="svg-logo-line" class="h-7 w-auto" viewBox="0 0 175 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <text x="0" y="22" font-family="'Inter', sans-serif" font-weight="700" font-size="16" fill="#161618" letter-spacing="0.14em">MÅNADSKOLL</text>
+                            <line x1="0" y1="29" x2="148" y2="29" stroke="#161618" stroke-width="1"/>
+                            <line x1="0" y1="29" x2="36" y2="29" stroke="#D92B2B" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-seta/70 pt-3">
+                        <span class="text-[11px] text-grafite">Versaler + tunn linje</span>
+                        <button onclick="copySVG('svg-logo-line', 'Logotyp (linje)')" class="text-[11px] font-bold uppercase tracking-wider text-inchiostro hover:text-rosso-corsa transition-colors">Kopiera SVG</button>
+                    </div>
+                </div>
+
+                <!-- Variant C: Kompakt monogram -->
+                <div class="border border-seta bg-white/40 p-5 rounded-sm flex flex-col justify-between gap-6">
+                    <div class="flex items-center justify-center py-3">
+                        <svg id="svg-logo-mono" class="h-10 w-10" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="1" y="1" width="38" height="38" rx="2" stroke="#161618" stroke-width="1.25"/>
+                            <text x="19" y="27" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-weight="700" font-size="22" fill="#161618">M</text>
+                            <circle cx="30" cy="26" r="2.2" fill="#D92B2B"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-center justify-between border-t border-seta/70 pt-3">
+                        <span class="text-[11px] text-grafite">Monogram / Favicon</span>
+                        <button onclick="copySVG('svg-logo-mono', 'Monogram')" class="text-[11px] font-bold uppercase tracking-wider text-inchiostro hover:text-rosso-corsa transition-colors">Kopiera SVG</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEKTION 2: KOMPAKTA INLINE-IKONER -->
+        <section id="ikoner" class="scroll-mt-24">
+            <div class="flex items-baseline justify-between mb-4">
+                <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-grafite">02 / Inline-ikoner (18×18 px)</h2>
+                <span class="text-[11px] text-grafite">Klicka för att kopiera</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                
+                <button onclick="copySVG('ic-boende', 'Boende')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-boende" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/>
+                        <path d="M9 21v-7h6v7" stroke="#D92B2B"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Boende</span>
+                </button>
+
+                <button onclick="copySVG('ic-utgift', 'Utgifter')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-utgift" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="7" y1="7" x2="17" y2="17" stroke="#D92B2B"/>
+                        <polyline points="17 8 17 17 8 17"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Utgifter</span>
+                </button>
+
+                <button onclick="copySVG('ic-inkomst', 'Inkomst')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-inkomst" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="7" y1="17" x2="17" y2="7" stroke="#1F6F4A"/>
+                        <polyline points="8 7 17 7 17 16"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Inkomst</span>
+                </button>
+
+                <button onclick="copySVG('ic-spar', 'Sparande')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-spar" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="2.5" stroke="#D92B2B"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Sparande</span>
+                </button>
+
+                <button onclick="copySVG('ic-mat', 'Mat')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-mat" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 8h12l1 12H5L6 8z"/>
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Mat</span>
+                </button>
+
+                <button onclick="copySVG('ic-transport', 'Transport')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-transport" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="5" y="4" width="14" height="13" rx="2"/>
+                        <line x1="5" y1="11" x2="19" y2="11"/>
+                        <line x1="8" y1="17" x2="6" y2="20"/>
+                        <line x1="16" y1="17" x2="18" y2="20"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Transport</span>
+                </button>
+
+                <button onclick="copySVG('ic-noje', 'Nöje')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-noje" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4V7z"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Nöje</span>
+                </button>
+
+                <button onclick="copySVG('ic-kvitto', 'Övrigt')" class="flex items-center gap-3 border border-seta bg-white/40 hover:border-inchiostro px-3.5 py-2.5 rounded-sm transition-colors text-left">
+                    <svg id="ic-kvitto" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="#161618" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/>
+                        <line x1="9" y1="8" x2="15" y2="8"/>
+                        <line x1="9" y1="12" x2="13" y2="12"/>
+                    </svg>
+                    <span class="text-xs font-medium text-inchiostro">Kvitto</span>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- SEKTION 3: KOMPAKTA UI-KOMPONENTER -->
+        <section id="komponenter" class="scroll-mt-24">
+            <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-grafite mb-4">03 / UI-Element</h2>
+
+            <div class="border border-seta bg-white/40 rounded-sm divide-y sm:divide-y-0 sm:divide-x divide-seta grid grid-cols-1 sm:grid-cols-3">
+                
+                <!-- Knappar -->
+                <div class="p-5 space-y-3">
+                    <span class="text-[10px] font-mono uppercase text-grafite block">Knappar</span>
+                    <div class="flex items-center gap-3">
+                        <button onclick="showToast('Ny utgift')" class="bg-inchiostro hover:bg-rosso-corsa text-carta-light text-[11px] font-semibold uppercase tracking-[0.08em] px-4 py-2 rounded-sm transition-colors">
+                            + Ny utgift
+                        </button>
+                        <button onclick="showToast('Filter öppnat')" class="text-[11px] font-semibold uppercase tracking-[0.08em] text-inchiostro border-b border-inchiostro hover:text-rosso-corsa hover:border-rosso-corsa pb-0.5 transition-colors">
+                            Filtrera
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sök -->
+                <div class="p-5 space-y-3">
+                    <span class="text-[10px] font-mono uppercase text-grafite block">Sökfält (understruket)</span>
+                    <div class="flex items-center gap-2 border-b border-seta focus-within:border-inchiostro pb-1.5 transition-colors">
+                        <svg class="w-3.5 h-3.5 text-grafite shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                        <input type="text" placeholder="Sök post eller mottagare..." class="w-full bg-transparent text-xs text-inchiostro placeholder:text-grafite/70 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Tunn Progressbar -->
+                <div class="p-5 space-y-3">
+                    <div class="flex justify-between text-[10px] font-mono uppercase text-grafite">
+                        <span>Mätare (4 px)</span>
+                        <span class="text-verde-salvia font-semibold">73 % kvar</span>
+                    </div>
+                    <div class="w-full h-1 bg-carta-classic rounded-full overflow-hidden flex">
+                        <div class="h-full bg-verde-salvia" style="width: 73%;"></div>
+                    </div>
+                    <p class="text-[11px] text-grafite">28 087 kr av 38 300 kr</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SEKTION 4: AVSKALAD LIVE PREVIEW -->
+        <section id="live-app" class="scroll-mt-24">
+            <h2 class="text-xs font-bold uppercase tracking-[0.12em] text-grafite mb-4">04 / Live Preview – Minimalistisk App-vy</h2>
+
+            <div class="max-w-lg mx-auto border border-seta bg-carta-light rounded-sm shadow-sm">
+                
+                <!-- Header -->
+                <div class="px-6 py-4 border-b border-seta flex items-center justify-between">
+                    <svg class="h-5 w-auto" viewBox="0 0 180 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <text x="0" y="23" font-family="'Playfair Display', Georgia, serif" font-weight="700" font-size="21" fill="#161618" letter-spacing="0.04em">MÅNADS</text>
+                        <text x="98" y="23" font-family="'Playfair Display', Georgia, serif" font-weight="400" font-style="italic" font-size="21" fill="#D92B2B" letter-spacing="0.02em">KOLL</text>
+                        <circle cx="164" cy="20" r="2.5" fill="#D92B2B"/>
+                    </svg>
+
+                    <div class="flex items-center gap-3 text-xs font-medium text-inchiostro">
+                        <button class="text-grafite hover:text-inchiostro">&lsaquo;</button>
+                        <span class="tracking-wide">Dec 2026</span>
+                        <button class="text-grafite hover:text-inchiostro">&rsaquo;</button>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-6 space-y-8">
+                    
+                    <!-- Saldo -->
+                    <div>
+                        <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-rosso-corsa">Månadsresultat</span>
+                        <div class="font-playfair font-bold text-4xl sm:text-5xl text-inchiostro mt-1 tracking-tight">
+                            28 087 kr
+                        </div>
+                        <div class="mt-4">
+                            <div class="w-full h-1 bg-carta-classic overflow-hidden">
+                                <div class="h-full bg-verde-salvia" style="width: 73%;"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] text-grafite mt-1.5">
+                                <span>73 % kvar efter utgifter</span>
+                                <span>38 300 kr</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Minimalistisk KPI-rad (endast typografi + tunna linjer) -->
+                    <div class="grid grid-cols-3 border-t border-b border-seta py-3.5 text-center divide-x divide-seta">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-grafite">Utgifter</div>
+                            <div class="text-sm font-semibold text-inchiostro mt-0.5">5 213 kr</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-grafite">Inkomst</div>
+                            <div class="text-sm font-semibold text-inchiostro mt-0.5">38 300 kr</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-grafite">Sparande</div>
+                            <div class="text-sm font-semibold text-inchiostro mt-0.5">5 000 kr</div>
+                        </div>
+                    </div>
+
+                    <!-- Lista (rena rader utan tunga kort) -->
+                    <div>
+                        <div class="flex items-baseline justify-between mb-3">
+                            <h3 class="font-playfair font-bold text-lg text-inchiostro">Utgifter</h3>
+                            <span class="text-[11px] text-grafite">1 post</span>
+                        </div>
+
+                        <div class="divide-y divide-seta border-t border-b border-seta">
+                            <div class="py-3 flex items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <button onclick="toggleMinimalCheck(this)" class="w-4 h-4 rounded-sm border border-inchiostro bg-inchiostro text-carta-light flex items-center justify-center shrink-0 transition-colors" aria-label="Betald">
+                                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                                    </button>
+                                    <div>
+                                        <div class="text-sm font-medium text-inchiostro flex items-center gap-1.5">
+                                            Hyra
+                                            <span class="text-[10px] text-grafite font-normal">• Boende</span>
+                                        </div>
+                                        <div class="text-[11px] text-grafite">Poseidon · 21/12 · autogiro</div>
+                                    </div>
+                                </div>
+                                <div class="text-sm font-semibold text-inchiostro tabular-nums">5 213 kr</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer action -->
+                    <div class="flex justify-end">
+                        <button onclick="showToast('Lägg till ny utgift')" class="bg-inchiostro hover:bg-rosso-corsa text-carta-light text-[11px] font-semibold uppercase tracking-[0.1em] px-4 py-2 rounded-sm transition-colors">
+                            + Ny utgift
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden">
+        <div class="bg-inchiostro text-carta-light px-4 py-2.5 rounded-sm shadow-md flex items-center gap-2.5 toast-enter">
+            <span class="w-1.5 h-1.5 rounded-full bg-rosso-corsa"></span>
+            <span id="toast-message" class="text-xs font-medium">Kopierad</span>
+        </div>
+    </div>
+
+    <script>
+        function copySVG(elementId, label) {
+            const svgEl = document.getElementById(elementId);
+            if (!svgEl) return;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = svgEl.outerHTML;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Kopierade SVG: ${label}`);
+            } catch (err) {
+                showToast(`Kunde inte kopiera ${label}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        function toggleMinimalCheck(btn) {
+            const checked = btn.classList.contains('bg-inchiostro');
+            if (checked) {
+                btn.classList.remove('bg-inchiostro', 'text-carta-light');
+                btn.classList.add('bg-transparent', 'text-transparent');
+                showToast('Markerad som obetald');
+            } else {
+                btn.classList.add('bg-inchiostro', 'text-carta-light');
+                btn.classList.remove('bg-transparent', 'text-transparent');
+                showToast('Markerad som betald');
+            }
+        }
+    </script>
+</body>
+</html>
