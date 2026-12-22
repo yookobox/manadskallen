@@ -167,8 +167,6 @@ export default function App() {
   const income = sumAmounts(inEntries);
   const totalOut = sumAmounts(outEntries);
   const totalSave = sumAmounts(saveEntries);
-  const openOut = outEntries.filter((e) => !e.done);
-  const paidOut = sumAmounts(outEntries.filter((e) => e.done));
   const receivedIn = sumAmounts(inEntries.filter((e) => e.done));
   const left = Math.round((income - totalOut - totalSave) * 100) / 100;
   const share = income ? Math.max(0, Math.min(100, Math.round((left / income) * 100))) : 0;
@@ -181,21 +179,121 @@ export default function App() {
     [tab, items, month]
   );
 
+  // Accurate paid vs. unpaid calculation across expenses (per sub-item) and savings transfers
+  let paidOut = 0;
+  let unpaidOut = 0;
+  let openOutCount = 0;
+  const openItems: Array<{
+    id: string;
+    type: 'out' | 'save';
+    name: string;
+    due: string;
+    remaining: number;
+    late: boolean;
+  }> = [];
+
+  for (const e of outEntries) {
+    if (e.subItems && e.subItems.length > 0) {
+      const subPaid = sumAmounts(e.subItems.filter((s) => s.done));
+      const subUnpaid = sumAmounts(e.subItems.filter((s) => !s.done));
+      paidOut += subPaid;
+      unpaidOut += subUnpaid;
+      if (subUnpaid > 0) {
+        openOutCount += 1;
+        openItems.push({
+          id: e.id,
+          type: 'out',
+          name: e.name,
+          due: e.due,
+          remaining: subUnpaid,
+          late: Boolean(e.due && e.due < today),
+        });
+      }
+    } else if (e.done) {
+      paidOut += e.amount;
+    } else {
+      unpaidOut += e.amount;
+      openOutCount += 1;
+      openItems.push({
+        id: e.id,
+        type: 'out',
+        name: e.name,
+        due: e.due,
+        remaining: e.amount,
+        late: Boolean(e.due && e.due < today),
+      });
+    }
+  }
+
+  let paidSave = 0;
+  let unpaidSave = 0;
+  let openSaveCount = 0;
+  for (const e of saveEntries) {
+    if (e.done) {
+      paidSave += e.amount;
+    } else {
+      unpaidSave += e.amount;
+      openSaveCount += 1;
+      openItems.push({
+        id: e.id,
+        type: 'save',
+        name: e.name,
+        due: e.due,
+        remaining: e.amount,
+        late: Boolean(e.due && e.due < today),
+      });
+    }
+  }
+
+  paidOut = Math.round(paidOut * 100) / 100;
+  unpaidOut = Math.round(unpaidOut * 100) / 100;
+  paidSave = Math.round(paidSave * 100) / 100;
+  unpaidSave = Math.round(unpaidSave * 100) / 100;
+
+  const totalObligations = Math.round((totalOut + totalSave) * 100) / 100;
+  const totalPaid = Math.round((paidOut + paidSave) * 100) / 100;
+  const totalRemaining = Math.round((unpaidOut + unpaidSave) * 100) / 100;
+  const totalOpenCount = openOutCount + openSaveCount;
+  const paidShare = totalObligations
+    ? Math.max(0, Math.min(100, Math.round((totalPaid / totalObligations) * 100)))
+    : 0;
+
+  const overdueItems = openItems.filter((item) => item.late);
+  const overdueCount = overdueItems.length;
+  const overdueAmount =
+    Math.round(overdueItems.reduce((acc, item) => acc + item.remaining, 0) * 100) / 100;
+
+  const nextDue =
+    openItems
+      .filter((item) => item.due && !item.late)
+      .sort((a, b) => a.due.localeCompare(b.due))[0] ?? null;
+
+  const formatShortDue = (iso: string) =>
+    `${Number(iso.slice(8, 10))}/${Number(iso.slice(5, 7))}`;
+
+  const openCountLabel =
+    openOutCount > 0 && openSaveCount > 0
+      ? `${openOutCount} ${openOutCount === 1 ? 'utgift' : 'utgifter'} · ${openSaveCount} sparande`
+      : openOutCount > 0
+        ? `${openOutCount} ${openOutCount === 1 ? 'obetald utgift' : 'obetalda utgifter'}`
+        : openSaveCount > 0
+          ? `${openSaveCount} ${openSaveCount === 1 ? 'ej överfört sparande' : 'ej överförda sparanden'}`
+          : totalObligations > 0
+            ? 'Klart'
+            : 'Inget inlagt';
+
   const tabStatus =
-    tab === 'out'
+    tab === 'in'
       ? {
-          label: 'Betalt denna månad',
-          value: `${formatKr(paidOut)} av ${formatKr(totalOut)}`,
+          label: 'Mottaget denna månad',
+          value: `${formatKr(receivedIn)} av ${formatKr(income)}`,
         }
-      : tab === 'in'
+      : tab === 'save'
         ? {
-            label: 'Mottaget denna månad',
-            value: `${formatKr(receivedIn)} av ${formatKr(income)}`,
-          }
-        : {
             label: 'Totalt överfört till och med denna månad',
             value: formatKr(cumulativeSaved),
-          };
+          }
+        : null;
 
   const outCategoryTotals = useMemo(() => {
     if (tab !== 'out') return [] as Array<[string, number]>;
@@ -606,8 +704,9 @@ export default function App() {
                 {formatKr(left)}
               </p>
               <p className="text-sm sm:text-[15px] font-medium text-inchiostro/85 mt-3 leading-relaxed max-w-xl">
-                {left < 0 ? 'Underskott denna månad. ' : 'Över efter utgifter och sparande. '}
-                {openOut.length > 0 ? `${formatKr(sumAmounts(openOut))} i räkningar ej betalt.` : ''}
+                {left < 0
+                  ? 'Underskott efter utgifter och sparande'
+                  : 'Över efter utgifter och sparande'}
               </p>
             </div>
 
@@ -689,10 +788,96 @@ export default function App() {
                 );
               })}
             </div>
-            <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-inchiostro/85 font-medium border-t border-seta-strong pt-2.5 tabular min-h-[1.75rem]">
-              <span>{tabStatus.label}</span>
-              <strong className="text-inchiostro font-bold">{tabStatus.value}</strong>
-            </p>
+            {/* Read-only overview of remaining bills & savings transfers */}
+            <div className="bg-carta-surface border border-seta-strong rounded-sm p-3.5 sm:p-4 space-y-2.5">
+              <div className="flex items-baseline justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-bold uppercase tracking-[0.1em] text-grafite">
+                    Kvar att betala
+                  </span>
+                  <span className="block text-xs font-medium text-grafite mt-0.5 tabular">
+                    {openCountLabel}
+                  </span>
+                </div>
+                <strong
+                  className={`font-sans font-extrabold text-xl sm:text-2xl tabular leading-none whitespace-nowrap shrink-0 ${
+                    totalRemaining === 0 && totalObligations > 0
+                      ? 'text-pine'
+                      : 'text-inchiostro'
+                  }`}
+                >
+                  {formatKr(totalRemaining)}
+                </strong>
+              </div>
+
+              {totalObligations > 0 && (
+                <>
+                  <div
+                    role="meter"
+                    aria-label="Andel av månadens utgifter och sparande som är betalt eller överfört"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={paidShare}
+                    className="w-full h-1 bg-carta-classic rounded-full overflow-hidden"
+                  >
+                    <div
+                      className="h-full rounded-full transition-[width] duration-300"
+                      style={{
+                        width: `${paidShare}%`,
+                        backgroundColor: 'var(--ok)',
+                      }}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[11px] text-grafite tabular">
+                    <span>
+                      {totalSave > 0 ? 'Betalt & överfört' : 'Betalt'}:{' '}
+                      <strong className="font-semibold text-inchiostro">
+                        {formatKr(totalPaid)}
+                      </strong>{' '}
+                      av {formatKr(totalObligations)}
+                    </span>
+                    {unpaidOut > 0 && unpaidSave > 0 && (
+                      <span>
+                        Utgifter {formatKr(unpaidOut)} · Sparande {formatKr(unpaidSave)}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+
+              {(overdueCount > 0 || nextDue || (totalObligations > 0 && totalOpenCount === 0)) && (
+                <div className="border-t border-seta pt-2 space-y-1 text-xs tabular">
+                  {overdueCount > 0 && (
+                    <p className="font-semibold text-rosso-corsa">
+                      Försenade: {overdueCount} st · {formatKr(overdueAmount)}
+                    </p>
+                  )}
+                  {nextDue && (
+                    <p className="text-grafite truncate">
+                      Nästa:{' '}
+                      <strong className="font-semibold text-inchiostro">
+                        {formatShortDue(nextDue.due)} · {nextDue.name}
+                        {nextDue.type === 'save' ? ' (sparande)' : ''}
+                      </strong>{' '}
+                      · {formatKr(nextDue.remaining)}
+                    </p>
+                  )}
+                  {totalObligations > 0 && totalOpenCount === 0 && (
+                    <p className="font-semibold text-pine">
+                      {totalSave > 0 ? 'Allt betalt och överfört' : 'Alla räkningar betalda'}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {tabStatus && (
+              <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-inchiostro/85 font-medium border-t border-seta-strong pt-2.5 tabular">
+                <span>{tabStatus.label}</span>
+                <strong className="text-inchiostro font-bold">{tabStatus.value}</strong>
+              </p>
+            )}
           </div>
         </section>
 
