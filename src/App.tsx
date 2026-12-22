@@ -757,7 +757,7 @@ export default function App() {
                 </div>
 
                 <div
-                  className="flex flex-nowrap overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap gap-1.5 pb-1 sm:pb-0 snap-x"
+                  className="flex flex-wrap gap-1.5"
                   role="group"
                   aria-label="Filtrera på kategori"
                 >
@@ -765,7 +765,7 @@ export default function App() {
                     type="button"
                     aria-pressed={!effectiveCatFilter}
                     onClick={() => setCatFilter(null)}
-                    className={`px-3.5 py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 snap-start ${
+                    className={`px-3 py-1.5 sm:px-3.5 sm:py-2 min-h-[38px] text-xs font-semibold rounded-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       !effectiveCatFilter
                         ? 'bg-inchiostro border-inchiostro text-carta-light'
                         : 'bg-carta-surface border-seta-strong text-inchiostro hover:border-inchiostro hover:bg-carta-classic/35'
@@ -781,7 +781,7 @@ export default function App() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setCatFilter((prev) => (prev === cat ? null : cat))}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 snap-start ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 min-h-[38px] text-xs font-semibold rounded-sm border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                           active
                             ? 'bg-inchiostro border-inchiostro text-on-ink-strong'
                             : 'bg-carta-surface border-seta-strong text-inchiostro hover:border-inchiostro hover:bg-carta-classic/35'
