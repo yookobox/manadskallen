@@ -9,11 +9,15 @@ export interface SubItem {
   id: string;
   name: string;
   amount: number;
+  date?: string;
   paid?: Record<string, boolean>;
 }
 
 export interface MonthSubItem extends SubItem {
   done: boolean;
+  effectiveDate: string;
+  effectiveMonth: string;
+  inMonth: boolean;
 }
 
 export interface RawEntry {
@@ -172,10 +176,20 @@ export function sumAmounts(list: ReadonlyArray<{ amount: number }>): number {
   return Math.round(list.reduce((acc, item) => acc + item.amount, 0) * 100) / 100;
 }
 
+export function hasDatedSubItems(raw: RawEntry): boolean {
+  const type: EntryType =
+    raw.type === 'in' || raw.type === 'save' || raw.type === 'out' ? raw.type : 'out';
+  return (
+    type === 'out' &&
+    Array.isArray(raw.items) &&
+    raw.items.some((sub) => Boolean(sub.date && sub.date.trim()))
+  );
+}
+
 export function isPlannedEntry(raw: RawEntry): boolean {
   const type: EntryType =
     raw.type === 'in' || raw.type === 'save' || raw.type === 'out' ? raw.type : 'out';
-  return type === 'out' && (!raw.date || Boolean(raw.excludeFromBudget));
+  return type === 'out' && (Boolean(raw.excludeFromBudget) || (!raw.date && !hasDatedSubItems(raw)));
 }
 
 export function getMonthEntries(
@@ -189,37 +203,80 @@ export function getMonthEntries(
   const targetMonth = Number(month.slice(5, 7));
 
   for (const [id, raw] of Object.entries(items)) {
-    if (id === '_cats' || !isRawEntry(raw) || !raw.date || isPlannedEntry(raw)) continue;
-    const startMonth = raw.date.slice(0, 7);
-    const startYear = Number(startMonth.slice(0, 4));
-    const startM = Number(startMonth.slice(5, 7));
-    const gap = (targetYear - startYear) * 12 + (targetMonth - startM);
-    const every = Number(raw.every) || 1;
-    const inRange = raw.rec
-      ? startMonth <= month && (!raw.end || month <= raw.end) && gap % every === 0
-      : startMonth === month;
+    if (id === '_cats' || !isRawEntry(raw)) continue;
 
-    if (!inRange) continue;
-
-    const due = getDueDate(raw, month);
     const type: EntryType =
       raw.type === 'in' || raw.type === 'save' || raw.type === 'out' ? raw.type : 'out';
+    if (type === 'out' && raw.excludeFromBudget) continue;
+
     const cat =
       raw.cat && Object.prototype.hasOwnProperty.call(categories, raw.cat) ? raw.cat : 'Övrigt';
-    const autoDue = raw.method === 'auto' && due <= today;
     const hasSubItems = type === 'out' && Array.isArray(raw.items) && raw.items.length > 0;
 
+    let parentInRange = false;
+    if (raw.date) {
+      const startMonth = raw.date.slice(0, 7);
+      const startYear = Number(startMonth.slice(0, 4));
+      const startM = Number(startMonth.slice(5, 7));
+      const gap = (targetYear - startYear) * 12 + (targetMonth - startM);
+      const every = Number(raw.every) || 1;
+      parentInRange = raw.rec
+        ? startMonth <= month && (!raw.end || month <= raw.end) && gap % every === 0
+        : startMonth === month;
+    }
+
     if (hasSubItems) {
-      const subItems: MonthSubItem[] = raw.items!.map((sub) => ({
-        ...sub,
-        amount: Number(sub.amount) || 0,
-        done:
-          sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, month)
-            ? Boolean(sub.paid[month])
-            : autoDue,
-      }));
-      const totalAmount = sumAmounts(subItems);
-      const allDone = subItems.every((s) => s.done);
+      const subItems: MonthSubItem[] = raw.items!.map((sub) => {
+        const subDate = sub.date && sub.date.trim() ? sub.date.trim() : '';
+        let effectiveDate = '';
+        let effectiveMonth = '_planned';
+        let inMonth = false;
+
+        if (subDate) {
+          effectiveDate = subDate;
+          effectiveMonth = subDate.slice(0, 7);
+          inMonth = effectiveMonth === month;
+        } else if (raw.date) {
+          effectiveDate = parentInRange ? getDueDate(raw, month) : raw.date;
+          effectiveMonth = parentInRange ? month : raw.date.slice(0, 7);
+          inMonth = parentInRange;
+        }
+
+        const autoDue =
+          raw.method === 'auto' && Boolean(effectiveDate) && effectiveDate <= today;
+        const done =
+          sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, effectiveMonth)
+            ? Boolean(sub.paid[effectiveMonth])
+            : autoDue;
+
+        return {
+          ...sub,
+          ...(subDate ? { date: subDate } : {}),
+          amount: Number(sub.amount) || 0,
+          done,
+          effectiveDate,
+          effectiveMonth,
+          inMonth,
+        };
+      });
+
+      const monthSubs = subItems.filter((s) => s.inMonth);
+      if (monthSubs.length === 0) continue;
+
+      const totalAmount = sumAmounts(monthSubs);
+      const allDone = monthSubs.every((s) => s.done);
+      const unpaidDated = monthSubs
+        .filter((s) => !s.done && s.effectiveDate)
+        .map((s) => s.effectiveDate)
+        .sort();
+      const allDated = monthSubs
+        .filter((s) => s.effectiveDate)
+        .map((s) => s.effectiveDate)
+        .sort();
+      const due =
+        unpaidDated[0] ||
+        allDated[0] ||
+        (raw.date ? getDueDate(raw, month) : `${month}-01`);
 
       result.push({
         ...raw,
@@ -234,6 +291,10 @@ export function getMonthEntries(
       continue;
     }
 
+    if (!raw.date || !parentInRange) continue;
+
+    const due = getDueDate(raw, month);
+    const autoDue = raw.method === 'auto' && due <= today;
     const done =
       raw.paid && Object.prototype.hasOwnProperty.call(raw.paid, month)
         ? Boolean(raw.paid[month])
@@ -260,32 +321,61 @@ export function getPlannedEntries(
   const result: MonthEntry[] = [];
 
   for (const [id, raw] of Object.entries(items)) {
-    if (id === '_cats' || !isRawEntry(raw) || !isPlannedEntry(raw)) continue;
+    if (id === '_cats' || !isRawEntry(raw)) continue;
+
+    const type: EntryType =
+      raw.type === 'in' || raw.type === 'save' || raw.type === 'out' ? raw.type : 'out';
+    if (type !== 'out') continue;
 
     const cat =
       raw.cat && Object.prototype.hasOwnProperty.call(categories, raw.cat) ? raw.cat : 'Övrigt';
-    const paidKey = raw.date ? raw.date.slice(0, 7) : '_planned';
     const hasSubItems = Array.isArray(raw.items) && raw.items.length > 0;
+    const fullyPlanned = isPlannedEntry(raw);
+    const hasOrphanedUndatedSubs =
+      !fullyPlanned &&
+      !raw.date &&
+      hasSubItems &&
+      raw.items!.some((sub) => !(sub.date && sub.date.trim()));
+
+    if (!fullyPlanned && !hasOrphanedUndatedSubs) continue;
 
     if (hasSubItems) {
-      const subItems: MonthSubItem[] = raw.items!.map((sub) => ({
-        ...sub,
-        amount: Number(sub.amount) || 0,
-        done: Boolean(sub.paid && sub.paid[paidKey]),
-      }));
+      const subItems: MonthSubItem[] = raw.items!.map((sub) => {
+        const subDate = sub.date && sub.date.trim() ? sub.date.trim() : '';
+        const effectiveDate = subDate || raw.date || '';
+        const effectiveMonth = effectiveDate ? effectiveDate.slice(0, 7) : '_planned';
+        const inMonth = fullyPlanned ? true : !subDate;
+        return {
+          ...sub,
+          ...(subDate ? { date: subDate } : {}),
+          amount: Number(sub.amount) || 0,
+          done: Boolean(sub.paid && sub.paid[effectiveMonth]),
+          effectiveDate,
+          effectiveMonth,
+          inMonth,
+        };
+      });
+
+      const activeSubs = subItems.filter((s) => s.inMonth);
+      const datedActive = activeSubs
+        .filter((s) => s.effectiveDate)
+        .map((s) => s.effectiveDate)
+        .sort();
+
       result.push({
         ...raw,
         id,
         type: 'out',
-        amount: sumAmounts(subItems),
+        amount: sumAmounts(activeSubs),
         cat,
-        due: raw.date || '',
-        done: subItems.every((s) => s.done),
+        due: datedActive[0] || raw.date || '',
+        done: activeSubs.length > 0 && activeSubs.every((s) => s.done),
         subItems,
       });
       continue;
     }
 
+    const paidKey = raw.date ? raw.date.slice(0, 7) : '_planned';
     result.push({
       ...raw,
       id,
@@ -519,6 +609,11 @@ export function parseBackupJson(rawText: string): ParsedBackup {
         if (seenIds.has(subId)) subId = createSubItemId();
         seenIds.add(subId);
 
+        const subDate =
+          typeof rawSub.date === 'string' && isValidIsoDate(rawSub.date.trim())
+            ? rawSub.date.trim()
+            : '';
+
         const subPaid: Record<string, boolean> = {};
         if (isPlainObject(rawSub.paid)) {
           for (const [m, flag] of Object.entries(rawSub.paid)) {
@@ -532,6 +627,7 @@ export function parseBackupJson(rawText: string): ParsedBackup {
           id: subId,
           name: subName,
           amount: Math.round(subAmount * 100) / 100,
+          ...(subDate ? { date: subDate } : {}),
           ...(Object.keys(subPaid).length > 0 ? { paid: subPaid } : {}),
         });
       }
@@ -548,8 +644,9 @@ export function parseBackupJson(rawText: string): ParsedBackup {
       continue;
     }
 
+    const hasSubDates = sanitizedSubItems.some((s) => Boolean(s.date));
     const excludeFromBudget =
-      type === 'out' && (allowNoDate || Boolean(value.excludeFromBudget));
+      type === 'out' && (Boolean(value.excludeFromBudget) || (allowNoDate && !hasSubDates));
     const rec = allowNoDate ? false : Boolean(value.rec);
     const everyRaw = Number(value.every);
     const every = everyRaw === 3 || everyRaw === 12 ? everyRaw : rec ? 1 : 0;

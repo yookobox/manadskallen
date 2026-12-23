@@ -194,20 +194,25 @@ export default function App() {
 
   for (const e of outEntries) {
     if (e.subItems && e.subItems.length > 0) {
-      const subPaid = sumAmounts(e.subItems.filter((s) => s.done));
-      const subUnpaid = sumAmounts(e.subItems.filter((s) => !s.done));
+      const monthSubs = e.subItems.filter((s) => s.inMonth);
+      const subPaid = sumAmounts(monthSubs.filter((s) => s.done));
+      const subUnpaid = sumAmounts(monthSubs.filter((s) => !s.done));
       paidOut += subPaid;
       unpaidOut += subUnpaid;
       if (subUnpaid > 0) {
         openOutCount += 1;
-        openItems.push({
-          id: e.id,
-          type: 'out',
-          name: e.name,
-          due: e.due,
-          remaining: subUnpaid,
-          late: Boolean(e.due && e.due < today),
-        });
+        const unpaidSubs = monthSubs.filter((s) => !s.done);
+        for (const sub of unpaidSubs) {
+          const effDate = sub.effectiveDate || e.due;
+          openItems.push({
+            id: `${e.id}:${sub.id}`,
+            type: 'out',
+            name: `${e.name} (${sub.name})`,
+            due: effDate,
+            remaining: sub.amount,
+            late: Boolean(effDate && effDate < today),
+          });
+        }
       }
     } else if (e.done) {
       paidOut += e.amount;
@@ -379,19 +384,35 @@ export default function App() {
     }
   };
 
-  const handleTogglePaid = (entry: MonthEntry) => {
+  const handleTogglePaid = (entry: MonthEntry, scope: 'month' | 'planned' = 'month') => {
     const raw = items[entry.id];
     if (!isRawEntry(raw)) return;
     const paidKey = !raw.date ? '_planned' : raw.excludeFromBudget ? raw.date.slice(0, 7) : month;
     const nextDone = !entry.done;
     const nextPaid: Record<string, boolean> = { ...(raw.paid || {}) };
-    nextPaid[paidKey] = nextDone;
 
     if (entry.type === 'out' && Array.isArray(raw.items) && raw.items.length > 0) {
-      const nextItems = raw.items.map((sub) => ({
-        ...sub,
-        paid: { ...(sub.paid || {}), [paidKey]: nextDone },
-      }));
+      const nextItems = raw.items.map((sub) => {
+        const subDate = sub.date && sub.date.trim() ? sub.date.trim() : '';
+        const subKey = subDate
+          ? subDate.slice(0, 7)
+          : raw.date
+            ? raw.rec && scope === 'month'
+              ? month
+              : raw.date.slice(0, 7)
+            : '_planned';
+        const inScope =
+          Boolean(raw.excludeFromBudget) ||
+          (scope === 'planned' ? subKey === '_planned' : subKey === month);
+        if (!inScope) return sub;
+        return {
+          ...sub,
+          paid: { ...(sub.paid || {}), [subKey]: nextDone },
+        };
+      });
+      if (raw.excludeFromBudget || !raw.items.some((s) => Boolean(s.date))) {
+        nextPaid[paidKey] = nextDone;
+      }
       updateStore((prev) => ({
         ...prev,
         [entry.id]: { ...raw, paid: nextPaid, items: nextItems },
@@ -399,38 +420,62 @@ export default function App() {
       return;
     }
 
+    nextPaid[paidKey] = nextDone;
     updateStore((prev) => ({
       ...prev,
       [entry.id]: { ...raw, paid: nextPaid },
     }));
   };
 
-  const handleToggleSubItem = (entry: MonthEntry, subItemId: string) => {
+  const handleToggleSubItem = (
+    entry: MonthEntry,
+    subItemId: string,
+    scope: 'month' | 'planned' = 'month'
+  ) => {
     const raw = items[entry.id];
     if (!isRawEntry(raw) || !Array.isArray(raw.items) || raw.items.length === 0) return;
 
-    const paidKey = !raw.date ? '_planned' : raw.excludeFromBudget ? raw.date.slice(0, 7) : month;
-    const autoDue =
-      Boolean(raw.date) && !raw.excludeFromBudget && raw.method === 'auto' && entry.due <= today;
+    const getSubKey = (sub: { date?: string }) => {
+      const subDate = sub.date && sub.date.trim() ? sub.date.trim() : '';
+      if (subDate) return subDate.slice(0, 7);
+      if (raw.date) return raw.rec && scope === 'month' ? month : raw.date.slice(0, 7);
+      return '_planned';
+    };
+
+    const getSubAuto = (sub: { date?: string }) => {
+      if (raw.excludeFromBudget || raw.method !== 'auto') return false;
+      const effDate =
+        (sub.date && sub.date.trim()) ||
+        (raw.date ? (raw.rec && scope === 'month' ? entry.due : raw.date) : '');
+      return Boolean(effDate && effDate <= today);
+    };
+
     const nextItems = raw.items.map((sub) => {
       if (sub.id !== subItemId) return sub;
+      const subKey = getSubKey(sub);
+      const autoDue = getSubAuto(sub);
       const wasDone =
-        sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, paidKey)
-          ? Boolean(sub.paid[paidKey])
+        sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, subKey)
+          ? Boolean(sub.paid[subKey])
           : autoDue;
       return {
         ...sub,
-        paid: { ...(sub.paid || {}), [paidKey]: !wasDone },
+        paid: { ...(sub.paid || {}), [subKey]: !wasDone },
       };
     });
 
-    const allDone = nextItems.every((sub) =>
-      sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, paidKey)
-        ? Boolean(sub.paid[paidKey])
-        : autoDue
-    );
+    const targetSub = nextItems.find((s) => s.id === subItemId);
     const nextPaid: Record<string, boolean> = { ...(raw.paid || {}) };
-    nextPaid[paidKey] = allDone;
+    if (targetSub) {
+      const targetKey = getSubKey(targetSub);
+      const sameMonthSubs = nextItems.filter((s) => getSubKey(s) === targetKey);
+      nextPaid[targetKey] = sameMonthSubs.every((s) => {
+        const autoDue = getSubAuto(s);
+        return s.paid && Object.prototype.hasOwnProperty.call(s.paid, targetKey)
+          ? Boolean(s.paid[targetKey])
+          : autoDue;
+      });
+    }
 
     updateStore((prev) => ({
       ...prev,
@@ -1054,13 +1099,14 @@ export default function App() {
               tab={tab}
               sort={effectiveSort}
               today={today}
+              month={month}
               categories={categories}
               addLabel={addLabel}
               hasActiveFilters={hasActiveFilters}
               searchQuery={trimmedSearch}
               onResetFilters={handleResetFilters}
-              onTogglePaid={handleTogglePaid}
-              onToggleSubItem={handleToggleSubItem}
+              onTogglePaid={(e) => handleTogglePaid(e, 'month')}
+              onToggleSubItem={(e, subId) => handleToggleSubItem(e, subId, 'month')}
               onEdit={handleOpenEdit}
               onAdd={handleOpenNew}
             />
@@ -1094,11 +1140,12 @@ export default function App() {
                   tab="out"
                   sort={effectiveSort === 'cat' ? 'date' : effectiveSort}
                   today={today}
+                  month={month}
                   categories={categories}
                   addLabel={addLabel}
                   variant="planned"
-                  onTogglePaid={handleTogglePaid}
-                  onToggleSubItem={handleToggleSubItem}
+                  onTogglePaid={(e) => handleTogglePaid(e, 'planned')}
+                  onToggleSubItem={(e, subId) => handleToggleSubItem(e, subId, 'planned')}
                   onEdit={handleOpenEdit}
                   onAdd={handleOpenNew}
                 />

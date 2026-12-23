@@ -5,6 +5,7 @@ import {
   ENTRY_LABELS,
   METHOD_LABELS,
   formatKr,
+  formatMonthShort,
   sumAmounts,
   type EntryType,
   type MonthEntry,
@@ -17,6 +18,7 @@ interface EntryListProps {
   tab: EntryType;
   sort: SortMode;
   today: string;
+  month?: string;
   categories: Record<string, string>;
   addLabel: string;
   variant?: 'default' | 'planned';
@@ -32,6 +34,7 @@ interface EntryListProps {
 function EntryRow({
   entry,
   today,
+  month,
   variant = 'default',
   expanded,
   onToggleExpand,
@@ -41,6 +44,7 @@ function EntryRow({
 }: {
   entry: MonthEntry;
   today: string;
+  month?: string;
   variant?: 'default' | 'planned';
   expanded: boolean;
   onToggleExpand: () => void;
@@ -55,7 +59,10 @@ function EntryRow({
   const day = hasDate ? Number(entry.due.slice(8, 10)) : 0;
   const mon = hasDate ? Number(entry.due.slice(5, 7)) : 0;
   const subItems = entry.subItems && entry.subItems.length > 0 ? entry.subItems : null;
-  const subDoneCount = subItems ? subItems.filter((s) => s.done).length : 0;
+  const inMonthSubs = subItems ? subItems.filter((s) => s.inMonth) : null;
+  const subDoneCount = inMonthSubs ? inMonthSubs.filter((s) => s.done).length : 0;
+  const hasOtherMonthSubs = Boolean(subItems && inMonthSubs && inMonthSubs.length < subItems.length);
+  const shortMonth = month ? formatMonthShort(month).replace('.', '') : '';
 
   const metaParts: string[] = [];
   if (entry.type === 'out') metaParts.push(entry.cat);
@@ -64,8 +71,15 @@ function EntryRow({
   } else {
     metaParts.push('Utan datum');
   }
-  if (subItems) {
-    metaParts.push(`${subItems.length} delposter · ${subDoneCount} av ${subItems.length} betalda`);
+  if (subItems && inMonthSubs) {
+    if (hasOtherMonthSubs) {
+      const scopeText = isPlanned ? 'utan datum' : shortMonth ? `i ${shortMonth}` : 'här';
+      metaParts.push(
+        `${inMonthSubs.length} av ${subItems.length} delposter ${scopeText} · ${subDoneCount} av ${inMonthSubs.length} betalda`
+      );
+    } else {
+      metaParts.push(`${subItems.length} delposter · ${subDoneCount} av ${subItems.length} betalda`);
+    }
   }
   if (entry.rec) {
     metaParts.push(
@@ -166,48 +180,93 @@ function EntryRow({
 
       {subItems && expanded && (
         <ul className="border-t border-seta/80 bg-carta-classic/20 divide-y divide-seta/60">
-          {subItems.map((sub) => (
-            <li key={sub.id} className="flex items-stretch min-h-[46px]">
-              <button
-                type="button"
-                aria-pressed={sub.done}
-                aria-label={`${sub.done ? 'Avmarkera' : 'Markera'} ${sub.name}`}
-                onClick={() => onToggleSubItem?.(entry, sub.id)}
-                className="w-[52px] pl-3 shrink-0 grid place-items-center cursor-pointer hover:bg-carta-classic/40 transition-colors focus-visible:outline-offset-[-2px]"
-              >
-                <span
-                  className={`w-[18px] h-[18px] rounded-sm border grid place-items-center transition-colors ${
-                    sub.done
-                      ? 'bg-inchiostro border-inchiostro text-on-ink-strong'
-                      : 'border-grafite/70 bg-transparent hover:border-inchiostro'
-                  }`}
-                >
-                  {sub.done && <Check className="w-3 h-3" strokeWidth={2.75} />}
-                </span>
-              </button>
+          {subItems.map((sub) => {
+            const subHasDate = Boolean(sub.effectiveDate);
+            const subDay = subHasDate ? Number(sub.effectiveDate.slice(8, 10)) : 0;
+            const subMon = subHasDate ? Number(sub.effectiveDate.slice(5, 7)) : 0;
+            const subMonthLabel =
+              sub.effectiveMonth && sub.effectiveMonth !== '_planned'
+                ? `${formatMonthShort(sub.effectiveMonth).replace('.', '')} ${sub.effectiveMonth.slice(0, 4)}`
+                : '';
+            const otherScope = !sub.inMonth;
+            const subLate =
+              !isPlanned &&
+              !otherScope &&
+              subHasDate &&
+              !sub.done &&
+              sub.effectiveDate < today;
+            const subDateText = subHasDate
+              ? otherScope
+                ? `${subDay}/${subMon} · ${subMonthLabel}`
+                : `${subLate ? 'förföll ' : ''}${subDay}/${subMon}`
+              : 'Utan datum';
 
-              <button
-                type="button"
-                onClick={() => onEdit(entry.id)}
-                className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left py-2.5 pr-4 pl-1 cursor-pointer hover:bg-carta-classic/30 transition-colors focus-visible:outline-offset-[-2px]"
+            return (
+              <li
+                key={sub.id}
+                className={`flex items-stretch min-h-[46px] ${
+                  otherScope ? 'bg-carta-light/30' : ''
+                }`}
               >
-                <span
-                  className={`text-sm truncate ${
-                    sub.done ? 'text-grafite line-through decoration-seta' : 'text-inchiostro font-medium'
-                  }`}
+                <button
+                  type="button"
+                  aria-pressed={sub.done}
+                  aria-label={`${sub.done ? 'Avmarkera' : 'Markera'} ${sub.name}${otherScope && subMonthLabel ? ` (${subMonthLabel})` : ''}`}
+                  onClick={() => onToggleSubItem?.(entry, sub.id)}
+                  className="w-[52px] pl-3 shrink-0 grid place-items-center cursor-pointer hover:bg-carta-classic/40 transition-colors focus-visible:outline-offset-[-2px]"
                 >
-                  {sub.name}
-                </span>
-                <span
-                  className={`font-sans text-sm tabular whitespace-nowrap shrink-0 ${
-                    sub.done ? 'text-grafite' : 'text-inchiostro font-semibold'
-                  }`}
+                  <span
+                    className={`w-[18px] h-[18px] rounded-sm border grid place-items-center transition-colors ${
+                      sub.done
+                        ? otherScope
+                          ? 'bg-grafite border-grafite text-on-ink-strong'
+                          : 'bg-inchiostro border-inchiostro text-on-ink-strong'
+                        : subLate
+                          ? 'border-rosso-corsa bg-transparent'
+                          : 'border-grafite/70 bg-transparent hover:border-inchiostro'
+                    }`}
+                  >
+                    {sub.done && <Check className="w-3 h-3" strokeWidth={2.75} />}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onEdit(entry.id)}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left py-2.5 pr-4 pl-1 cursor-pointer hover:bg-carta-classic/30 transition-colors focus-visible:outline-offset-[-2px]"
                 >
-                  {formatKr(sub.amount)}
-                </span>
-              </button>
-            </li>
-          ))}
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block text-sm truncate ${
+                        sub.done
+                          ? 'text-grafite line-through decoration-seta'
+                          : otherScope
+                            ? 'text-grafite font-medium'
+                            : 'text-inchiostro font-medium'
+                      }`}
+                    >
+                      {sub.name}
+                    </span>
+                    <span
+                      className={`block text-[11px] tabular mt-0.5 ${
+                        subLate ? 'text-rosso-corsa font-medium' : 'text-grafite/90'
+                      }`}
+                    >
+                      {subDateText}
+                      {otherScope && !subHasDate ? ' · Utkast' : ''}
+                    </span>
+                  </span>
+                  <span
+                    className={`font-sans text-sm tabular whitespace-nowrap shrink-0 ${
+                      sub.done || otherScope ? 'text-grafite' : 'text-inchiostro font-semibold'
+                    }`}
+                  >
+                    {formatKr(sub.amount)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </li>
@@ -220,6 +279,7 @@ export function EntryList({
   tab,
   sort,
   today,
+  month,
   categories,
   addLabel,
   variant = 'default',
@@ -304,6 +364,7 @@ export function EntryList({
                   key={entry.id}
                   entry={entry}
                   today={today}
+                  month={month}
                   variant={variant}
                   expanded={expandedIds.has(entry.id)}
                   onToggleExpand={() => toggleExpand(entry.id)}
@@ -326,6 +387,7 @@ export function EntryList({
           key={entry.id}
           entry={entry}
           today={today}
+          month={month}
           variant={variant}
           expanded={expandedIds.has(entry.id)}
           onToggleExpand={() => toggleExpand(entry.id)}

@@ -8,9 +8,11 @@ import {
   addButtonLabel,
   createSubItemId,
   formatKr,
+  formatMonthShort,
   getAllPayees,
   getCustomCategories,
   getDueDate,
+  hasDatedSubItems,
   parseAmount,
   sumAmounts,
   type EntryType,
@@ -24,6 +26,7 @@ interface SubItemDraft {
   id: string;
   name: string;
   amountText: string;
+  date: string;
   done: boolean;
   paidMap: Record<string, boolean>;
 }
@@ -144,8 +147,11 @@ export function EntryDialog({
         : month === today.slice(0, 7)
           ? today
           : `${month}-01`;
+      const existingHasSubDates = Boolean(existing && hasDatedSubItems(existing));
       const initialExcluded = Boolean(
-        existing && nextType === 'out' && (!existing.date || existing.excludeFromBudget)
+        existing &&
+          nextType === 'out' &&
+          (existing.excludeFromBudget || (!existing.date && !existingHasSubDates))
       );
       setDate(initialDate);
       setExcludeFromBudget(initialExcluded);
@@ -179,16 +185,33 @@ export function EntryDialog({
         existing.items.length > 0
       ) {
         setSubItems(
-          existing.items.map((sub) => ({
-            id: sub.id,
-            name: sub.name,
-            amountText: String(sub.amount).replace('.', ','),
-            done:
-              sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, initialPaidKey)
-                ? Boolean(sub.paid[initialPaidKey])
-                : Boolean(existingAutoDue),
-            paidMap: { ...(sub.paid || {}) },
-          }))
+          existing.items.map((sub) => {
+            const subDate = sub.date && sub.date.trim() ? sub.date.trim() : '';
+            const effDate = subDate || (split ? getDueDate(existing, month) : existing.date) || '';
+            const effKey = subDate
+              ? subDate.slice(0, 7)
+              : existing.date
+                ? existing.rec
+                  ? month
+                  : existing.date.slice(0, 7)
+                : '_planned';
+            const subAutoDue =
+              !existing.excludeFromBudget &&
+              existing.method === 'auto' &&
+              Boolean(effDate) &&
+              effDate <= today;
+            return {
+              id: sub.id,
+              name: sub.name,
+              amountText: String(sub.amount).replace('.', ','),
+              date: subDate,
+              done:
+                sub.paid && Object.prototype.hasOwnProperty.call(sub.paid, effKey)
+                  ? Boolean(sub.paid[effKey])
+                  : Boolean(subAutoDue),
+              paidMap: { ...(sub.paid || {}) },
+            };
+          })
         );
       } else {
         setSubItems([]);
@@ -217,8 +240,35 @@ export function EntryDialog({
     })
   );
   const effectiveDisplayAmount = hasSubItems ? subItemsTotal : parsedAmount;
+  const anySubItemHasDate = hasSubItems && subItems.some((s) => Boolean(s.date));
+  const mustBeExcluded = entryType === 'out' && !date && !anySubItemHasDate;
   const subDoneCount = hasSubItems ? subItems.filter((s) => s.done).length : 0;
   const allSubDone = hasSubItems && subDoneCount === subItems.length;
+
+  const subDistribution = (() => {
+    if (!hasSubItems) return [] as Array<{ key: string; label: string; total: number }>;
+    const map = new Map<string, number>();
+    for (const s of subItems) {
+      const n = parseAmount(s.amountText);
+      const amt = Number.isFinite(n) && n > 0 ? n : 0;
+      const key = s.date ? s.date.slice(0, 7) : date ? date.slice(0, 7) : '_planned';
+      map.set(key, Math.round(((map.get(key) || 0) + amt) * 100) / 100);
+    }
+    if (map.size < 2) return [];
+    const sorted = [...map.entries()].sort(([a], [b]) => {
+      if (a === '_planned') return 1;
+      if (b === '_planned') return -1;
+      return a.localeCompare(b);
+    });
+    return sorted.map(([key, total]) => ({
+      key,
+      label:
+        key === '_planned'
+          ? 'Utan datum'
+          : `${formatMonthShort(key).replace('.', '')} ${key.slice(0, 4)}`,
+      total,
+    }));
+  })();
   const everyNum = Number(every) || 0;
   const isAuto = entryType === 'out' && method === 'auto';
   const title = existing
@@ -281,6 +331,7 @@ export function EntryDialog({
           id: createSubItemId(),
           name: '',
           amountText: carryAmount,
+          date: '',
           done: paid,
           paidMap: {},
         },
@@ -327,7 +378,8 @@ export function EntryDialog({
       return;
     }
 
-    const finalExcluded = entryType === 'out' && (!date || excludeFromBudget);
+    const finalExcluded =
+      entryType === 'out' && (excludeFromBudget || (!date && !anySubItemHasDate));
     const rec = date ? everyNum > 0 : false;
     const targetKey = !date
       ? '_planned'
@@ -349,25 +401,42 @@ export function EntryDialog({
           setError('Fyll i namn och belopp över 0 för varje delpost.');
           return;
         }
+        const subDate = s.date ? s.date.trim() : '';
+        const subPaidKey = subDate
+          ? subDate.slice(0, 7)
+          : date
+            ? rec && existing && existing.date && !existing.excludeFromBudget
+              ? month
+              : date.slice(0, 7)
+            : '_planned';
+        const subAuto =
+          nextMethod === 'auto' && Boolean(subDate || date) && !finalExcluded;
         const subPaid: Record<string, boolean> = { ...s.paidMap };
         if (split) {
           for (const m of Object.keys(subPaid)) {
             if (m < month) delete subPaid[m];
           }
         }
-        if (date) {
+        if (subPaidKey !== '_planned') {
           delete subPaid._planned;
         }
-        if (nextAuto) {
-          if (!(existing && existing.method === 'auto')) delete subPaid[targetKey];
+        if (subAuto) {
+          if (!(existing && existing.method === 'auto')) delete subPaid[subPaidKey];
         } else if (s.done) {
-          subPaid[targetKey] = true;
+          subPaid[subPaidKey] = true;
         } else {
-          delete subPaid[targetKey];
+          delete subPaid[subPaidKey];
         }
-        if (existing && existing.date && date && !existing.rec && date.slice(0, 7) !== month) {
+        if (
+          !subDate &&
+          existing &&
+          existing.date &&
+          date &&
+          !existing.rec &&
+          date.slice(0, 7) !== month
+        ) {
           delete subPaid[month];
-          if (!nextAuto && s.done) {
+          if (!subAuto && s.done) {
             subPaid[date.slice(0, 7)] = true;
           }
         }
@@ -375,6 +444,7 @@ export function EntryDialog({
           id: s.id,
           name: subName,
           amount: subAmount,
+          ...(subDate ? { date: subDate } : {}),
           ...(Object.keys(subPaid).length > 0 ? { paid: subPaid } : {}),
         });
       }
@@ -415,7 +485,7 @@ export function EntryDialog({
         if (m < month) delete nextPaid[m];
       }
     }
-    if (date) {
+    if (date || anySubItemHasDate) {
       delete nextPaid._planned;
     }
 
@@ -434,12 +504,29 @@ export function EntryDialog({
       }
     }
 
+    let resolvedTargetMonth = month;
+    if (!finalExcluded) {
+      if (hasSubItems && anySubItemHasDate) {
+        const subMonths = savedSubItems!
+          .map((s) => (s.date ? s.date.slice(0, 7) : date ? date.slice(0, 7) : ''))
+          .filter(Boolean)
+          .sort();
+        if (subMonths.includes(month)) {
+          resolvedTargetMonth = month;
+        } else if (subMonths.length > 0) {
+          resolvedTargetMonth = subMonths[0];
+        }
+      } else if (date) {
+        resolvedTargetMonth = date.slice(0, 7);
+      }
+    }
+
     onSave({
       editingId,
       existing,
       split,
       newCategoryName,
-      targetMonth: date && !finalExcluded ? date.slice(0, 7) : month,
+      targetMonth: resolvedTargetMonth,
       entry: {
         type: entryType,
         name: trimmedName,
@@ -582,6 +669,12 @@ export function EntryDialog({
                 Räknas ut automatiskt från {subItems.length}{' '}
                 {subItems.length === 1 ? 'delpost' : 'delposter'}.
               </p>
+              {subDistribution.length > 0 && (
+                <p className="text-xs font-medium text-inchiostro/85 mt-1 tabular">
+                  Fördelning:{' '}
+                  {subDistribution.map((b) => `${b.label} (${formatKr(b.total)})`).join(' · ')}
+                </p>
+              )}
             </div>
           ) : (
             <label className="block">
@@ -741,64 +834,94 @@ export function EntryDialog({
                     {subItems.map((sub, idx) => (
                       <div
                         key={sub.id}
-                        className="flex items-center gap-1.5 bg-carta-surface border border-seta-strong rounded-sm p-1.5"
+                        className="bg-carta-surface border border-seta-strong rounded-sm p-1.5 space-y-1.5"
                       >
-                        <button
-                          type="button"
-                          aria-pressed={sub.done}
-                          aria-label={`${sub.done ? 'Avmarkera' : 'Markera'} delpost ${sub.name || idx + 1}`}
-                          onClick={() => handleUpdateSubItem(sub.id, { done: !sub.done })}
-                          className="w-9 min-h-[40px] max-sm:min-h-[44px] shrink-0 grid place-items-center cursor-pointer rounded-sm"
-                        >
-                          <span
-                            className={`w-5 h-5 rounded-sm border grid place-items-center transition-colors ${
-                              sub.done
-                                ? 'bg-inchiostro border-inchiostro text-on-ink-strong'
-                                : 'border-grafite/70 bg-transparent hover:border-inchiostro'
-                            }`}
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            aria-pressed={sub.done}
+                            aria-label={`${sub.done ? 'Avmarkera' : 'Markera'} delpost ${sub.name || idx + 1}`}
+                            onClick={() => handleUpdateSubItem(sub.id, { done: !sub.done })}
+                            className="w-9 min-h-[40px] max-sm:min-h-[44px] shrink-0 grid place-items-center cursor-pointer rounded-sm"
                           >
-                            {sub.done && <Check className="w-3.5 h-3.5" strokeWidth={2.75} />}
-                          </span>
-                        </button>
+                            <span
+                              className={`w-5 h-5 rounded-sm border grid place-items-center transition-colors ${
+                                sub.done
+                                  ? 'bg-inchiostro border-inchiostro text-on-ink-strong'
+                                  : 'border-grafite/70 bg-transparent hover:border-inchiostro'
+                              }`}
+                            >
+                              {sub.done && <Check className="w-3.5 h-3.5" strokeWidth={2.75} />}
+                            </span>
+                          </button>
 
-                        <input
-                          ref={idx === subItems.length - 1 ? lastSubNameRef : undefined}
-                          type="text"
-                          maxLength={60}
-                          placeholder={idx === 0 ? 'T.ex. Flyg t/r' : idx === 1 ? 'T.ex. Hotell' : 'Delpost'}
-                          aria-label={`Namn på delpost ${idx + 1}`}
-                          value={sub.name}
-                          onChange={(e) =>
-                            handleUpdateSubItem(sub.id, { name: e.target.value })
-                          }
-                          className="flex-1 min-w-0 bg-transparent px-1.5 py-2 min-h-[40px] max-sm:min-h-[44px] text-base sm:text-sm font-medium text-inchiostro placeholder:text-grafite/60 focus:outline-none"
-                        />
-
-                        <div className="flex items-baseline gap-1 border-l border-seta pl-2 pr-1 shrink-0 w-[6.5rem]">
                           <input
+                            ref={idx === subItems.length - 1 ? lastSubNameRef : undefined}
                             type="text"
-                            inputMode="decimal"
-                            placeholder="0"
-                            aria-label={`Belopp för delpost ${idx + 1}`}
-                            value={sub.amountText}
+                            maxLength={60}
+                            placeholder={idx === 0 ? 'T.ex. Flyg t/r' : idx === 1 ? 'T.ex. Hotell' : 'Delpost'}
+                            aria-label={`Namn på delpost ${idx + 1}`}
+                            value={sub.name}
                             onChange={(e) =>
-                              handleUpdateSubItem(sub.id, { amountText: e.target.value })
+                              handleUpdateSubItem(sub.id, { name: e.target.value })
                             }
-                            className="w-full min-w-0 bg-transparent text-right font-sans font-semibold text-base sm:text-sm text-inchiostro tabular placeholder:text-grafite/50 focus:outline-none"
+                            className="flex-1 min-w-0 bg-transparent px-1.5 py-2 min-h-[40px] max-sm:min-h-[44px] text-base sm:text-sm font-medium text-inchiostro placeholder:text-grafite/60 focus:outline-none"
                           />
-                          <span aria-hidden="true" className="text-xs text-grafite select-none">
-                            kr
-                          </span>
+
+                          <div className="flex items-baseline gap-1 border-l border-seta pl-2 pr-1 shrink-0 w-[6.5rem]">
+                            <input
+                              type="text"
+                              inputMode="decimal"
+                              placeholder="0"
+                              aria-label={`Belopp för delpost ${idx + 1}`}
+                              value={sub.amountText}
+                              onChange={(e) =>
+                                handleUpdateSubItem(sub.id, { amountText: e.target.value })
+                              }
+                              className="w-full min-w-0 bg-transparent text-right font-sans font-semibold text-base sm:text-sm text-inchiostro tabular placeholder:text-grafite/50 focus:outline-none"
+                            />
+                            <span aria-hidden="true" className="text-xs text-grafite select-none">
+                              kr
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSubItem(sub.id)}
+                            aria-label={`Ta bort delpost ${sub.name || idx + 1}`}
+                            className="w-9 min-h-[40px] max-sm:min-h-[44px] grid place-items-center text-grafite hover:text-rosso-corsa rounded-sm transition-colors cursor-pointer shrink-0"
+                          >
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveSubItem(sub.id)}
-                          aria-label={`Ta bort delpost ${sub.name || idx + 1}`}
-                          className="w-9 min-h-[40px] max-sm:min-h-[44px] grid place-items-center text-grafite hover:text-rosso-corsa rounded-sm transition-colors cursor-pointer shrink-0"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2 pl-10 pr-1.5 pb-1 pt-1 border-t border-seta/60">
+                          <label className="inline-flex items-center gap-2 text-[11px] font-medium text-grafite">
+                            <span>Datum</span>
+                            <input
+                              type="date"
+                              aria-label={`Betaldatum för delpost ${sub.name || idx + 1}`}
+                              value={sub.date}
+                              onChange={(e) =>
+                                handleUpdateSubItem(sub.id, { date: e.target.value })
+                              }
+                              className="bg-carta-light/70 border border-seta-strong rounded-sm px-2 py-1 min-h-[34px] max-sm:min-h-[40px] text-base sm:text-xs font-medium text-inchiostro focus:border-inchiostro focus:outline-none"
+                            />
+                          </label>
+                          {sub.date ? (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateSubItem(sub.id, { date: '' })}
+                              className="text-[11px] font-bold text-grafite hover:text-rosso-corsa transition-colors cursor-pointer py-1"
+                            >
+                              Rensa datum
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-grafite/85">
+                              {date ? 'Ärver huvuddatum' : 'Utan datum'}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -827,7 +950,7 @@ export function EntryDialog({
                   type="button"
                   onClick={() => {
                     setDate('');
-                    setExcludeFromBudget(true);
+                    if (!anySubItemHasDate) setExcludeFromBudget(true);
                     setEvery('0');
                     setError('');
                   }}
@@ -845,7 +968,7 @@ export function EntryDialog({
               onChange={(e) => {
                 const nextDate = e.target.value;
                 setDate(nextDate);
-                if (!nextDate && entryType === 'out') {
+                if (!nextDate && entryType === 'out' && !anySubItemHasDate) {
                   setExcludeFromBudget(true);
                   setEvery('0');
                 }
@@ -855,7 +978,9 @@ export function EntryDialog({
             />
             {entryType === 'out' && !date && (
               <p className="text-xs text-grafite leading-relaxed">
-                Inget datum valt — sparas i <strong>Utkast / Planerat</strong> utan att påverka månadsbudgeten.
+                {anySubItemHasDate
+                  ? 'Inget huvuddatum valt — delposter med datum räknas i sina egna månader.'
+                  : <>Inget datum valt — sparas i <strong>Utkast / Planerat</strong> utan att påverka månadsbudgeten.</>}
               </p>
             )}
           </div>
@@ -864,13 +989,13 @@ export function EntryDialog({
           {entryType === 'out' && (
             <label
               className={`flex items-start gap-3 min-h-[44px] px-3.5 py-2.5 bg-carta-surface border border-seta-strong rounded-sm text-sm transition-colors ${
-                !date ? 'opacity-80 cursor-default' : 'cursor-pointer hover:border-inchiostro'
+                mustBeExcluded ? 'opacity-80 cursor-default' : 'cursor-pointer hover:border-inchiostro'
               }`}
             >
               <input
                 type="checkbox"
-                checked={excludeFromBudget || !date}
-                disabled={!date}
+                checked={excludeFromBudget || mustBeExcluded}
+                disabled={mustBeExcluded}
                 onChange={(e) => setExcludeFromBudget(e.target.checked)}
                 className="w-5 h-5 mt-0.5 accent-[var(--ink)] rounded-sm cursor-pointer disabled:cursor-default shrink-0"
               />
